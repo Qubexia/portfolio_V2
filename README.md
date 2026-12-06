@@ -1,24 +1,30 @@
-# BLACKCODE — Portfolio V2
+# BLACKCODE — Portfolio
 
-Studio website for **BLACKCODE**, in an "ink on paper" style: brush-painted enso logo, ink-bloom section reveals, and ink page transitions between the home page and each project's case study.
+Studio website for **BLACKCODE**, in an ink-on-paper style: a brush-painted enso, ink-bloom section reveals, and ink transitions between the home page and each case study.
+
+The site is a [Next.js](https://nextjs.org) app (App Router).
 
 ## Pages
 
-- `index.html` — home: hero, services, work (filterable), method, team, stack, testimonials, contact.
-- `project.html?p=<slug>` — case study for one project: brief, features, screens, results, client quote, next project.
+- `/` — home: hero, services, work (filterable), method, team, stack, testimonials, contact.
+- `/work/[slug]` — case study: brief, features, screens, results, client quote, next project.
 
 ## Editing content
 
-All text lives in [`assets/data.js`](assets/data.js): brand, founders, services, stats, and the projects with their case-study fields (`challenge`, `solution`, `features`, `results`, `quote`, `links`). Edit that file and both pages update.
+All text lives in [`lib/content.ts`](lib/content.ts): brand, founders, services, stats, and the projects with their case-study fields (`challenge`, `solution`, `features`, `results`, `quote`, `links`). Edit that file and both pages update.
 
-Shared visuals live in `assets/ink.js` (brush engine, thumbnails, transitions) and `assets/ink.css`.
+Shared visuals live in `lib/ink.js` (brush engine, thumbnails, transitions), `lib/home.js`, and `lib/case.js`.
 
 ## Running locally
 
-It is plain HTML, CSS and JS with no build step. Serve the folder with any static server, for example:
-
 ```bash
-python -m http.server 5510
+npm install
+npm run dev
 ```
 
-Then open http://localhost:5510.
+Then open http://localhost:3000.
+
+```bash
+npm run build
+npm start
+```

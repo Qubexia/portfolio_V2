@@ -1,9 +1,8 @@
 /* ============================================================
-   BLACKCODE — shared content for every design concept.
-   Edit this ONE file and all 24 designs update.
-   (Placeholder content — replace with your real projects/team.)
+   BLACKCODE — shared content.
+   Edit this file: brand, founders, services, and case studies.
    ============================================================ */
-window.BC = {
+export const BC = {
   brand: "BLACKCODE",
   short: "BC",
   tagline: "We write the code others are afraid of.",
@@ -28,7 +27,7 @@ window.BC = {
     { title: "APIs & Integrations", desc: "Payments, maps, AI and third-party services wired cleanly.", icon: "api" },
     { title: "Cloud & DevOps", desc: "Deployments, CI/CD and monitoring so things stay up.", icon: "cloud" }
   ],
-  /* Each project gets its own case-study page: project.html?p=<slug>
+  /* Each project gets its own case-study page: /work/<slug>
      Fields: kind = "web" | "mobile" decides the mock-up drawn for it.
      links.live / links.store are optional. */
   projects: [
@@ -179,3 +178,9 @@ window.BC = {
     { name: "X", url: "#" }
   ]
 };
+
+export type Project = (typeof BC.projects)[number];
+
+export function getProject(slug: string) {
+  return BC.projects.find((p) => p.slug === slug) ?? null;
+}
