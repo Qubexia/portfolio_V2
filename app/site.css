@@ -84,9 +84,9 @@ html.play #preload .pl{animation:plIn .24s var(--ease-out) .48s forwards}
 .svc:first-child{border-top:1px solid rgba(12,11,10,.25)}
 .svc{--bl:28px;position:relative;margin:0 calc(-1*var(--bl));padding:0 var(--bl);overflow:hidden;isolation:isolate;border-bottom:1px solid rgba(12,11,10,.25);transition:color 200ms var(--ease-out)}
 .svc .ink{position:absolute;left:var(--x,0);top:var(--y,50%);width:80px;height:80px;margin:-40px 0 0 -40px;background:var(--ink);-webkit-mask:var(--blob) center/100% 100% no-repeat;mask:var(--blob) center/100% 100% no-repeat;
-  opacity:0;transform:scale(.05);transition:transform 380ms var(--ease-out),opacity 200ms var(--ease-out) 120ms;z-index:-1;pointer-events:none}
+  opacity:0;transform:scale(.05);transition:transform 560ms cubic-bezier(.22,.61,.36,1),opacity 300ms ease-out 200ms;z-index:-1;pointer-events:none}
 .svc.inked{color:var(--paper);transition-delay:60ms}
-.svc.inked .ink{opacity:1;transform:scale(var(--s,40));transition:transform 680ms var(--ease-out),opacity 120ms var(--ease-out)}
+.svc.inked .ink{opacity:1;transform:scale(var(--s,40));transition:transform 1150ms cubic-bezier(.22,.61,.36,1),opacity 200ms ease-out}
 .svc h3{font:inherit;margin:0}
 .svc-b{display:grid;grid-template-columns:100px 1fr auto;gap:30px;align-items:baseline;width:100%;padding:34px 0;text-align:left;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1;letter-spacing:-.02em}
 .svc-b:focus-visible{outline-offset:-6px}
@@ -572,9 +572,9 @@ html.play #preload .pl{animation:plIn .24s var(--ease-out) .48s forwards}
 .next .t{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(70px,13vw,230px);line-height:.85;letter-spacing:-.04em;margin-top:26px;transition:color 240ms var(--ease-out)}
 .next .t em{font-style:italic}
 .next .sub{display:block;margin-top:24px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);transition:color 200ms var(--ease-out)}
-.next .blob{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:var(--nc);-webkit-mask:var(--blob) center/100% 100% no-repeat;mask:var(--blob) center/100% 100% no-repeat;opacity:0;transform:scale(.2);transition:transform 240ms var(--ease-out),opacity 160ms var(--ease-out);z-index:-1;pointer-events:none}
+.next .blob{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:var(--nc);-webkit-mask:var(--blob) center/100% 100% no-repeat;mask:var(--blob) center/100% 100% no-repeat;opacity:0;transform:scale(.2);transition:transform 520ms cubic-bezier(.22,.61,.36,1),opacity 400ms ease-out;z-index:-1;pointer-events:none}
 .next .blob.k{background:var(--ink)}
-.next.inked .blob{opacity:1;transform:scale(var(--s,40));transition:transform 560ms var(--ease-out),opacity 140ms ease-out}
+.next.inked .blob{opacity:1;transform:scale(var(--s,40));transition:transform 1100ms cubic-bezier(.22,.61,.36,1),opacity 240ms ease-out}
 .next.inked .blob.k{transition-delay:40ms}
 .next.inked .t,.next.inked .sub{color:var(--paper)}
 .next .back{display:inline-block;margin-top:70px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:4px;position:relative}
@@ -634,3 +634,44 @@ html.play #preload .pl{animation:plIn .24s var(--ease-out) .48s forwards}
   .cv-marks li,.cv-key li{transition:none}
   .cv-marks li.on::after{animation:none}
 }
+
+/* ---------- Phones: scroll-driven motion ----------
+   Everything here runs on scroll/view timelines (compositor, no JS). Browsers without them keep the plain stacked layout. */
+@media (max-width:900px){
+  .hero .label{display:block;line-height:1.9}
+  .hero .label b{margin-right:10px}
+}
+@supports (animation-timeline:view()){
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  /* an ink line along the top edge fills as the page is read */
+  body::after{content:"";position:fixed;left:0;right:0;top:0;z-index:60;height:3px;background:var(--seal);transform-origin:0 50%;animation:mProg linear both;animation-timeline:scroll(root);pointer-events:none}
+  /* the title page lets go as it leaves: the enso turns and shrinks back, the copy lifts away */
+  .hero .enso{animation:mEnso linear both;animation-timeline:scroll(root);animation-range:0 90svh}
+  .hero-copy{animation:mCopy linear both;animation-timeline:scroll(root);animation-range:20svh 90svh}
+  /* work: each sheet is dealt onto the pile, tilting in from alternate sides, and sinks back as the next covers it */
+  .sheet{--tilt:-4deg;transform-origin:50% 100%;animation:mDeal linear both,mSink linear both;animation-timeline:view(),view();animation-range:entry 0% cover 28%,exit 10% exit 100%}
+  .sheet:nth-child(even){--tilt:4deg}
+  /* method: the ghost numeral drifts against the scroll, each shape swings upright as it arrives */
+  .hz-num{animation:mDrift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .hz-shape{transform-origin:50% 60%;animation:mSwing linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
+  /* team: the shared enso turns a little with the scroll */
+  .duo-enso svg{animation:mTurn linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  /* case page: the plate and the three screens straighten as they come up */
+  .cv-plate{transform-origin:50% 100%;animation:mPlate linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
+  .sc .face:first-child{--tilt:-5deg;transform-origin:50% 100%;animation:mDeal linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  .sc:nth-child(even) .face:first-child{--tilt:5deg}
+  .oc-s{animation:mRise linear both;animation-timeline:view();animation-range:entry 0% cover 26%}
+  .next .t{animation:mGrow linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+}
+}
+@keyframes mProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mEnso{to{transform:translateY(-6vh) scale(.72) rotate(-28deg);opacity:.15}}
+@keyframes mCopy{to{transform:translateY(-70px);opacity:0}}
+@keyframes mDeal{from{transform:translateY(90px) rotate(var(--tilt)) scale(.9);opacity:.35}}
+@keyframes mSink{to{transform:scale(.93);opacity:.5}}
+@keyframes mDrift{from{transform:translateY(70px)}to{transform:translateY(-70px)}}
+@keyframes mSwing{from{transform:rotate(-18deg) scale(.8);opacity:.2}}
+@keyframes mTurn{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes mPlate{from{transform:translateY(60px) rotate(-3.5deg) scale(.86)}}
+@keyframes mRise{from{transform:translateX(-36px);opacity:0}}
+@keyframes mGrow{from{transform:scale(.72);opacity:.3}}
