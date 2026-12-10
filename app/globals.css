@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .label{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:12px}
 .label b{font-weight:500;color:var(--seal)}
 .dark .label b{color:#ec7357}
-h2.big{font-family:var(--serif);font-weight:300;font-size:clamp(52px,8.4vw,136px);line-height:.88;letter-spacing:-.025em;margin-top:22px}
+h2.big{font-family:var(--serif);font-weight:300;font-size:clamp(44px,7.2vw,118px);line-height:.88;letter-spacing:-.025em;margin-top:22px}
 h2.big em{font-style:italic;font-weight:400}
 
 /* ---------- Ink sections (bloom reveal) ---------- */
