@@ -2,10 +2,11 @@
 
 import { useLayoutEffect } from "react";
 import type { CSSProperties } from "react";
-import { BC, getProject } from "@/lib/content";
+import { BC, getProject, setContent, type Content } from "@/lib/content";
 import { caseMarkup, mountCase } from "@/lib/case";
 
-export default function CasePage({ slug }: { slug: string }) {
+export default function CasePage({ slug, content }: { slug: string; content: Content }) {
+  setContent(content);
   const project = getProject(slug);
   const html = caseMarkup(slug);
   const projects = BC.projects;

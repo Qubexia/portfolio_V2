@@ -1,5 +1,6 @@
 import HomePage from "@/components/home-page";
+import { getContent } from "@/lib/api";
 
-export default function Page() {
-  return <HomePage />;
+export default async function Page() {
+  return <HomePage content={await getContent()} />;
 }

@@ -1,6 +1,7 @@
 /* ============================================================
    BLACKCODE — shared content.
-   Edit this file: brand, founders, services, and case studies.
+   Live content comes from the API (backend/) and is edited in the dashboard (dashboard/).
+   This copy is the fallback when the API is not set or not reachable.
    ============================================================ */
 export const BC = {
   brand: "BLACKCODE",
@@ -332,7 +333,20 @@ export const BC = {
   ]
 };
 
-export type Project = (typeof BC.projects)[number];
+export type Content = typeof BC;
+export type Project = Content["projects"][number];
+
+/** Bumped whenever new content is swapped in, so the markup caches in home.js and case.js rebuild. */
+export let contentVersion = 0;
+let current: Content | null = null;
+
+/** Swaps in content loaded from the API (see lib/api.ts). The bundled copy above stays as the fallback. */
+export function setContent(content: Content) {
+  if (content === current) return;
+  current = content;
+  Object.assign(BC, content);
+  contentVersion++;
+}
 
 export function getProject(slug: string) {
   return BC.projects.find((p) => p.slug === slug) ?? null;

@@ -1,10 +1,11 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { BC } from "@/lib/content";
+import { BC, setContent, type Content } from "@/lib/content";
 import { homeContent, mountHome } from "@/lib/home";
 
-export default function HomePage() {
+export default function HomePage({ content }: { content: Content }) {
+  setContent(content);
   const model = homeContent();
   const year = new Date().getFullYear();
 

@@ -1,0 +1,50 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+}
+
+/// One row (id 1): brand, contact, stats, founders, services, process, stack, testimonials, socials.
+model Site {
+  id        Int      @id @default(1)
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  position  Int      @default(0)
+  published Boolean  @default(true)
+  title     String
+  category  String
+  kind      String   @default("web")
+  year      Int
+  color     String
+  tags      String[]
+  desc      String
+  client    String
+  role      String
+  duration  String
+  platforms String
+  challenge String
+  solution  String
+  features  Json     @default("[]")
+  results   Json     @default("[]")
+  quote     Json?
+  links     Json?
+  shots     String[]
+  cover     String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
