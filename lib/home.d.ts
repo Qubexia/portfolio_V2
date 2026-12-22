@@ -7,12 +7,11 @@ export function homeContent(): {
   svc: string;
   bandA: string;
   bandB: string;
-  rail: string;
   count: string;
   span: string;
-  cards: string;
+  plates: string;
+  index: string;
   steps: string;
-  tabs: string;
   team: string;
   stack: string;
   quotes: string;

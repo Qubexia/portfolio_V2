@@ -1,12 +1,12 @@
 # BLACKCODE — Portfolio
 
-Studio website for **BLACKCODE**, in an ink-on-paper style: a brush-painted enso, ink-bloom section reveals, and ink transitions between the home page and each case study.
+Studio website for **BLACKCODE**, in an ink-on-paper style: a brush-painted enso, dry-brush section edges, and a sheet of ink that slides between the home page and each case study.
 
 The site is a [Next.js](https://nextjs.org) app (App Router).
 
 ## Pages
 
-- `/` — home: hero, services, work (filterable), method, team, stack, testimonials, contact.
+- `/` — home: hero, services, work (six plates, then an index), method, team, stack, testimonials, contact.
 - `/work/[slug]` — case study: brief, features, screens, results, client quote, next project.
 
 ## Repository layout
@@ -66,7 +66,7 @@ Then point the website at the API: copy `.env.example` to `.env.local` in the ro
 
 ## Deploying
 
-- **API**: run `npm ci && npm run build && npx prisma migrate deploy && npm start` behind nginx with HTTPS. Set `PUBLIC_URL` to its public address (uploaded image URLs start with it), `CORS_ORIGINS` to the dashboard and website origins, `SITE_URL` to the website. Keep `UPLOAD_DIR` on a disk that survives redeploys, and back it up with the database.
+- **API**: run `npm ci && npm run build && npx prisma migrate deploy && npm start` behind nginx with HTTPS. Set `HOST=127.0.0.1`, `CORS_ORIGINS` to the dashboard and website origins, `SITE_URL` to the website. Keep `UPLOAD_DIR` on a disk that survives redeploys, and back it up with the database.
 - **Dashboard**: build with `VITE_API_URL` and `VITE_SITE_URL` set, then serve `dashboard/dist` as static files. Its routes are hash-based, so no rewrite rules are needed.
-- **Website**: set `API_URL` and `REVALIDATE_SECRET` before `npm run build`. If the API is down during a build or refresh, the site keeps its last good content (or the bundled fallback).
+- **Website**: set `API_URL` and `REVALIDATE_SECRET` before `npm run build`. Uploaded images are served through the website's own `/uploads`, so the API may be plain HTTP. If the API is down during a build or refresh, the site keeps its last good content (or the bundled fallback).
 

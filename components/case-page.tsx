@@ -22,7 +22,6 @@ export default function CasePage({ slug, content }: { slug: string; content: Con
       className="case"
       style={{
         "--pc": project.color,
-        "--pcl": `color-mix(in srgb, ${project.color} 70%, white)`,
       } as CSSProperties}
     >
       <nav className="nav" id="nav">
