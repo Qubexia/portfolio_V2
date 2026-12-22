@@ -14,7 +14,7 @@ const TYPES: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png
 @UseGuards(AdminGuard)
 @Controller("uploads")
 export class UploadsController {
-  /** Upload one image (max 10 MB). Returns its public URL. */
+  /** Upload one image (max 10 MB). Returns its site path, e.g. /uploads/x.jpg, which the website forwards to this API. */
   @Post()
   @ApiConsumes("multipart/form-data")
   @ApiBody({ schema: { type: "object", properties: { file: { type: "string", format: "binary" } }, required: ["file"] } })
@@ -25,6 +25,6 @@ export class UploadsController {
   }))
   upload(@UploadedFile() file?: Express.Multer.File) {
     if (!file) throw new BadRequestException("No file");
-    return { url: (process.env.PUBLIC_URL || "").replace(/\/$/, "") + "/uploads/" + file.filename };
+    return { url: "/uploads/" + file.filename };
   }
 }

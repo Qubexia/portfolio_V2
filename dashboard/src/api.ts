@@ -1,8 +1,8 @@
 export const API = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "");
 const SITE = (import.meta.env.VITE_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
-/** Site paths (/work/...) live on the website; uploads are full URLs on the API. */
-export const imgUrl = (src: string) => (src.startsWith("/") ? SITE + src : src);
+/** Uploads live on the API; other site paths (/work/...) on the website. */
+export const imgUrl = (src: string) => (src.startsWith("/uploads/") ? API + src : src.startsWith("/") ? SITE + src : src);
 
 export type Stat = { value: number; suffix: string; label: string };
 export type SiteData = {

@@ -29,7 +29,7 @@ async function main() {
   SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, doc), { swaggerOptions: { persistAuthorization: true } });
 
   const port = Number(process.env.PORT) || 4000;
-  await app.listen(port);
+  await app.listen(port, process.env.HOST || "::");
   console.log(`API on http://localhost:${port}/api  ·  Swagger on http://localhost:${port}/docs`);
 }
 main();

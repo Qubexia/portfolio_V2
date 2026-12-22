@@ -63,7 +63,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const fd = new FormData(); fd.append("file", new Blob([png], { type: "image/png" }), "dot.png");
 const up = await call("POST", "/uploads", fd, T);
 assert.equal(up.status, 201, JSON.stringify(up.body));
-const img = await fetch(up.body.url);
+const img = await fetch(new URL(up.body.url, API));
 assert.equal(img.status, 200);
 assert.equal(img.headers.get("access-control-allow-origin"), "*", "images readable by canvas");
 const bad = new FormData(); bad.append("file", new Blob(["<svg/>"], { type: "image/svg+xml" }), "x.svg");
