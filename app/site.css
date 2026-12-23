@@ -218,6 +218,8 @@ html:lang(ar) :is(.facts4 b){direction:ltr;font-weight:400}html:lang(ar) .gets h
 .askus.slim{padding-top:clamp(60px,10vh,110px)}.askus.slim>.in:not(.ft){grid-template-columns:1fr auto}.askus.slim h2{margin:0;font-size:clamp(28px,3.2vw,46px)}.askus.slim .ct{display:contents}@media(max-width:860px){.askus.slim>.in:not(.ft){grid-template-columns:1fr}}
 #bar{grid-template-columns:auto 1fr auto}#links{justify-self:center}
 .logo b{white-space:nowrap;max-width:170px;transition:clip-path .7s var(--ease),opacity .5s,transform .7s var(--ease),max-width .8s var(--ease),padding .8s var(--ease)}#bar.small .logo b{max-width:0;padding:0}
+/* on a phone the capsule has room, so the name stays */
+@media(max-width:860px){#bar.small .logo b,[dir=rtl] #bar.small .logo b{max-width:170px;padding-inline-start:12px;clip-path:inset(-4px 0);opacity:1;transform:none}}
 @media(max-width:1010px) and (min-width:861px){#links a{padding-inline:7px;font-size:15px}.lang{min-width:44px;padding:0 6px}#bar .btn{padding:0 15px}.logo b{display:none}}
 html:lang(ar) :is(#tabs button b,.did b,.nm3 b,.did3 b){font-weight:500}html:lang(ar) :is(.lane em,.did3 em){font-weight:400}html:lang(ar) .hdr h3{line-height:1.4}.did3 em,.lane em{font-style:normal}
 /* Method: the words sit inside the stroke, and black ink travels along it from the first step to the last */
