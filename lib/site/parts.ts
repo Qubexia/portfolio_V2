@@ -99,9 +99,8 @@ export function letters(d: SiteData) {
 }
 
 /* ---- projects page ---- */
-/** The six looked at closely. Everything else, new projects included, is in the archive. */
-const REEL = ["molnz", "evo", "visionway", "realestate", "buildstore", "harajcom"];
-const reelOf = (d: SiteData) => d.cases.filter((c) => c.v && REEL.includes(c.s));
+/** Looked at closely: the first six with pictures, in the order the dashboard keeps. Everything else is in the archive. */
+const reelOf = (d: SiteData) => d.cases.filter((c) => c.v).slice(0, 6);
 const restOf = (d: SiteData) => { const R = reelOf(d); return d.cases.filter((c) => !R.includes(c)).sort((a, b) => b.y - a.y) };
 const yearsOf = (d: SiteData) => [...new Set(restOf(d).map((c) => c.y))];
 
