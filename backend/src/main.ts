@@ -16,6 +16,7 @@ async function main() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix("api");
+  app.useBodyParser("json", { limit: "3mb" }); // a draft can hold every text of the site
   app.enableCors({ origin: (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean) });
   app.set("trust proxy", 1); // behind nginx: rate limits per real client IP
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
@@ -25,7 +26,7 @@ async function main() {
   // Any origin may read images: the site draws them on canvas, which needs CORS.
   app.useStaticAssets(resolve(UPLOAD_DIR), { prefix: "/uploads", maxAge: "30d", immutable: true, setHeaders: (res) => res.setHeader("Access-Control-Allow-Origin", "*") });
 
-  const doc = new DocumentBuilder().setTitle("BLACKCODE API").setDescription("Content for the BLACKCODE website and its dashboard.").setVersion("1.0").addBearerAuth().build();
+  const doc = new DocumentBuilder().setTitle("BLACKCODE API").setDescription("What the dashboard changes on the BLACKCODE website, and what visitors send.").setVersion("2.0").addBearerAuth().build();
   SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, doc), { swaggerOptions: { persistAuthorization: true } });
 
   const port = Number(process.env.PORT) || 4000;

@@ -1,74 +1,94 @@
 /* End-to-end check against a running API with a seeded database: `npm run build && npm start`, then `npm run smoke`.
-   Leaves the data as it found it (it adds one project and deletes it, and saves the site content unchanged). */
+   Leaves the data as it found it: what it publishes is what was live, and it deletes the messages, questions and version it adds
+   only where the API lets it (one version row and one uploaded image stay). */
 import "dotenv/config";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
 const API = (process.env.SMOKE_API || "http://localhost:" + (process.env.PORT || 4000)) + "/api";
-const call = async (method, path, body, token) => {
+const call = async (method, path, body, token, headers = {}) => {
   const isForm = body instanceof FormData;
-  const r = await fetch(API + path, { method, headers: { ...(token ? { authorization: "Bearer " + token } : {}), ...(body && !isForm ? { "content-type": "application/json" } : {}) }, body: isForm ? body : body && JSON.stringify(body) });
+  const r = await fetch(API + path, { method, headers: { ...headers, ...(token ? { authorization: "Bearer " + token } : {}), ...(body && !isForm ? { "content-type": "application/json" } : {}) }, body: isForm ? body : body && JSON.stringify(body) });
   return { status: r.status, body: r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text() };
 };
-
-const seed = JSON.parse(readFileSync(new URL("../prisma/seed.json", import.meta.url)));
-
-// Public content has the website's shape
-const content = await call("GET", "/content");
-assert.equal(content.status, 200);
-assert.equal(content.body.brand, seed.site.brand);
-assert.ok(content.body.projects.length > 0 && !("id" in content.body.projects[0]), "public projects hide ids");
+const status = async (want, ...args) => { const r = await call(...args); assert.equal(r.status, want, `${args[0]} ${args[1]}: ${JSON.stringify(r.body)}`); return r.body };
 
 // Auth
-assert.equal((await call("GET", "/site")).status, 401, "site needs a token");
-assert.equal((await call("POST", "/auth/login", { email: process.env.ADMIN_EMAIL, password: "wrong-password" })).status, 401);
-const login = await call("POST", "/auth/login", { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD });
-assert.equal(login.status, 200, JSON.stringify(login.body));
-const T = login.body.token;
-assert.equal((await call("GET", "/auth/me", null, T)).body.email, process.env.ADMIN_EMAIL.toLowerCase());
-assert.equal((await call("GET", "/site", null, "bad.token.here")).status, 401);
+for (const [m, p] of [["GET", "/state"], ["GET", "/inbox"], ["PUT", "/draft"], ["POST", "/publish"], ["PUT", "/conf"], ["GET", "/versions/x"], ["PUT", "/leads/x"], ["DELETE", "/leads/x"], ["DELETE", "/misses"], ["POST", "/uploads"]]) await status(401, m, p);
+await status(401, "POST", "/auth/login", { email: process.env.ADMIN_EMAIL, password: "wrong-password" });
+const T = (await status(200, "POST", "/auth/login", { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })).token;
+assert.equal((await status(200, "GET", "/auth/me", null, T)).email, process.env.ADMIN_EMAIL.toLowerCase());
+await status(401, "GET", "/state", null, "bad.token.here");
 
-// Site: save unchanged, bad input refused
-const site = (await call("GET", "/site", null, T)).body;
-assert.equal((await call("PUT", "/site", site, T)).status, 200);
-assert.equal((await call("PUT", "/site", { ...site, email: "nope" }, T)).status, 400);
-assert.equal((await call("PUT", "/site", { ...site, extra: 1 }, T)).status, 400, "unknown fields refused");
+// Draft: saved without touching the website
+const before = await status(200, "GET", "/state", null, T), live = before.live ?? {}, draft = before.draft ?? {}, open = await status(200, "GET", "/content");
+const edited = { ...draft, v: { ...draft.v, "t.top.1": ["Smoke", "تجربة"], "x.molnz.y": 2025, "s.web.p": ["molnz"], "p.evo.n": ["Hidden", "مخفي"] }, hide: { ...draft.hide, "sec.why": 1, "p.evo": 1 } };
+await status(200, "PUT", "/draft", { data: edited }, T);
+assert.deepEqual((await status(200, "GET", "/state", null, T)).draft, edited);
+assert.deepEqual(await status(200, "GET", "/content"), open, "a draft stays off the website");
+for (const [name, bad] of Object.entries({
+  "unknown part": { nope: 1 }, "one language": { v: { "t.top.1": ["only"] } }, "markup in a key": { v: { 'a"><script>': ["a", "b"] } }, "outside picture": { img: { a: "https://evil.example/x.png" } }, "path tricks": { img: { a: "/uploads/../../x" } },
+  "half a project": { add: { p: [{ s: "x", n: "X" }] } }, "text as size": { theme: { size: "1;}" } }, "not an object": { v: [] },
+})) assert.equal((await call("PUT", "/draft", { data: bad }, T)).status, 400, name + " refused");
 
-// Projects
-const draft = { slug: "smoke-test", published: false, title: "Smoke", category: "Test", kind: "web", year: 2026, color: "#123456", tags: ["a"], desc: "d", client: "c", role: "r", duration: "1w", platforms: "Web", challenge: "x", solution: "y", features: [{ title: "f", desc: "g" }], results: [{ value: 1, suffix: "", label: "l" }], quote: { text: "q", name: "n" }, links: null, shots: [], cover: [] };
-const made = await call("POST", "/projects", draft, T);
-assert.equal(made.status, 201, JSON.stringify(made.body));
-const id = made.body.id;
-assert.equal((await call("POST", "/projects", draft, T)).status, 409, "duplicate slug");
-assert.equal((await call("POST", "/projects", { ...draft, slug: "Bad Slug" }, T)).status, 400);
-assert.ok(!(await call("GET", "/content")).body.projects.some((p) => p.slug === "smoke-test"), "drafts stay off the site");
-const upd = await call("PUT", "/projects/" + id, { ...draft, published: true, quote: null }, T);
-assert.equal(upd.status, 200);
-assert.equal(upd.body.quote, null, "null clears the quote");
-const pub = (await call("GET", "/content")).body.projects.find((p) => p.slug === "smoke-test");
-assert.ok(pub && !("quote" in pub) && !("cover" in pub) && !("links" in pub), "empty optional parts left out");
+// Publish: the website reads it, and the version can be opened again
+const v1 = await status(200, "POST", "/publish", { data: edited, n: 2, what: ["a", "b"] }, T);
+const seen = await status(200, "GET", "/content");
+assert.deepEqual([seen.v["t.top.1"], seen.hide["sec.why"]], [["Smoke", "تجربة"], 1]);
+assert.ok(!("p.evo.n" in seen.v), "texts of a hidden project are not public");
+assert.deepEqual(await status(200, "GET", "/versions/" + v1.id, null, T), edited);
+await status(404, "GET", "/versions/none", null, T);
+assert.equal((await status(200, "GET", "/state", null, T)).versions[0].id, v1.id);
+await status(200, "POST", "/publish", { data: live, n: 2, what: ["smoke test undone"] }, T);
+await status(200, "PUT", "/draft", { data: draft }, T);
+assert.deepEqual(await status(200, "GET", "/content"), open);
 
-const ids = (await call("GET", "/projects", null, T)).body.map((p) => p.id);
-const flipped = [id, ...ids.filter((x) => x !== id)];
-assert.equal((await call("PUT", "/projects/order", { ids: flipped }, T)).status, 200);
-assert.equal((await call("GET", "/content")).body.projects[0].slug, "smoke-test", "order applies");
-assert.equal((await call("PUT", "/projects/order", { ids }, T)).status, 200);
+// Settings
+const conf = before.conf ?? {};
+await status(200, "PUT", "/conf", { tpl: [["name", "text"]], noSample: true }, T);
+assert.deepEqual((await status(200, "GET", "/state", null, T)).conf, { tpl: [["name", "text"]], noSample: true });
+await status(400, "PUT", "/conf", { tpl: ["x"] }, T);
+await status(200, "PUT", "/conf", conf, T);
 
-assert.equal((await call("DELETE", "/projects/" + id, null, T)).status, 200);
-assert.equal((await call("GET", "/projects/" + id, null, T)).status, 404);
-assert.equal((await call("DELETE", "/projects/" + id, null, T)).status, 404);
+// A visitor's request reaches the inbox
+const lead = { name: "Smoke", to: "smoke@example.com", what: ["web", "shop"], stage: "idea", when: "soon", note: "note", lang: "en", src: "chat", talk: [{ r: "user", t: "hi" }, { r: "bot", t: "hello" }] };
+await status(201, "POST", "/leads", lead);
+await status(400, "POST", "/leads", { ...lead, to: "  " });
+await status(400, "POST", "/leads", { ...lead, st: "won" });
+await status(400, "POST", "/leads", { ...lead, note: "x".repeat(5000) });
+const got = (await status(200, "GET", "/inbox", null, T)).leads.find((l) => l.to === lead.to);
+assert.ok(got && got.st === "new" && got.talk.length === 2 && Math.abs(Date.now() - got.at) < 60_000);
+const { id, ...rest } = got;
+const saved = await status(200, "PUT", "/leads/" + id, { ...rest, st: "doing", notes: [{ t: "called", at: 1 }], due: "2027-01-02", who: "A", reply: "r" }, T);
+assert.ok(saved.st === "doing" && saved.notes[0].t === "called" && saved.at === got.at);
+await status(400, "PUT", "/leads/" + id, { ...rest, st: "nope" }, T);
+await status(200, "PUT", "/leads/smoke-manual", { ...rest, src: "phone" }, T);
+for (const x of [id, "smoke-manual"]) await status(200, "DELETE", "/leads/" + x, null, T);
+await status(404, "DELETE", "/leads/" + id, null, T);
+
+// A question with no answer
+await status(201, "POST", "/misses", { q: "  smoke question?  " });
+await status(201, "POST", "/misses", { q: "smoke question?" });
+assert.equal((await status(200, "GET", "/inbox", null, T)).misses.filter((q) => q === "smoke question?").length, 1);
+await status(200, "DELETE", "/misses", { q: "smoke question?" }, T);
+assert.ok(!(await status(200, "GET", "/inbox", null, T)).misses.includes("smoke question?"));
+
+// Visitors are limited one by one when the website vouches for their address, and a made-up address changes nothing
+const secret = process.env.REVALIDATE_SECRET, from = (ip, s = secret) => call("POST", "/leads", { bad: 1 }, null, { "x-visitor-ip": ip, "x-revalidate-secret": s });
+if (secret) {
+  const a = []; for (let i = 0; i < 12; i++) a.push((await from("198.51.100.1")).status);
+  assert.deepEqual([a[0], a[11]], [400, 429], "one visitor is limited");
+  assert.equal((await from("198.51.100.2")).status, 400, "another is not");
+  const f = []; for (let i = 0; i < 12; i++) f.push((await from("198.51.100." + (10 + i), "wrong-secret")).status);
+  assert.equal(f[11], 429, "the address needs the secret");
+}
 
 // Uploads: images only
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const fd = new FormData(); fd.append("file", new Blob([png], { type: "image/png" }), "dot.png");
-const up = await call("POST", "/uploads", fd, T);
-assert.equal(up.status, 201, JSON.stringify(up.body));
-const img = await fetch(new URL(up.body.url, API));
+const file = (data, type, name) => { const f = new FormData(); f.append("file", new Blob([data], { type }), name); return f };
+const up = await status(201, "POST", "/uploads", file(png, "image/png", "dot.png"), T);
+const img = await fetch(new URL(up.url, API));
 assert.equal(img.status, 200);
 assert.equal(img.headers.get("access-control-allow-origin"), "*", "images readable by canvas");
-const bad = new FormData(); bad.append("file", new Blob(["<svg/>"], { type: "image/svg+xml" }), "x.svg");
-assert.equal((await call("POST", "/uploads", bad, T)).status, 400);
-const anon = new FormData(); anon.append("file", new Blob([png], { type: "image/png" }), "dot.png");
-assert.equal((await call("POST", "/uploads", anon)).status, 401);
+await status(400, "POST", "/uploads", file("<svg/>", "image/svg+xml", "x.svg"), T);
 
-console.log("smoke: all checks passed. Uploaded test image left at " + up.body.url);
+console.log("smoke: all checks passed. Uploaded test image left at " + up.url);

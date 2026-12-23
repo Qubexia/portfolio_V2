@@ -1,105 +1,70 @@
 import { Type } from "class-transformer";
-import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, Matches, MaxLength, ValidateNested } from "class-validator";
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, Matches, MaxLength, Min, ValidateBy, ValidateNested } from "class-validator";
+import type { Overlay } from "./overlay";
 
-const LONG = 4000;
-
-export class StatDto {
-  @IsNumber() value: number;
-  @IsString() @MaxLength(8) suffix: string;
-  @IsString() @MaxLength(80) label: string;
+export class DraftDto {
+  /** The overlay: only what differs from the original content. */
+  @IsObject() data: Overlay;
 }
 
-export class FounderDto {
-  @IsString() @MaxLength(80) name: string;
-  @IsString() @MaxLength(120) role: string;
-  @IsString() @MaxLength(LONG) bio: string;
-  @IsArray() @IsString({ each: true }) skills: string[];
+export class PublishDto extends DraftDto {
+  /** How many changes it has. */
+  @IsInt() @Min(0) n: number;
+  /** Names of the first changes, shown in the list of versions. */
+  @IsArray() @ArrayMaxSize(6) @IsString({ each: true }) @MaxLength(300, { each: true }) what: string[];
 }
 
-export class ServiceDto {
-  @IsString() @MaxLength(80) title: string;
-  @IsString() @MaxLength(LONG) desc: string;
-  /** web | mobile | system | design | api | cloud */
-  @IsString() @MaxLength(20) icon: string;
+export class ConfDto {
+  /** Ready replies: [name, text]. */
+  @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateBy({ name: "reply", validator: { validate: (x) => Array.isArray(x) && x.length === 2 && x.every((t) => typeof t === "string" && t.length <= 8000), defaultMessage: () => "tpl must hold [name, text] pairs" } }, { each: true }) tpl?: string[][];
+  /** The example messages were removed. */
+  @IsOptional() @IsIn([true]) noSample?: true;
 }
 
-export class StepDto {
-  @IsString() @MaxLength(8) step: string;
-  @IsString() @MaxLength(80) title: string;
-  @IsString() @MaxLength(LONG) desc: string;
+export class TalkDto {
+  @IsIn(["user", "bot"]) r: "user" | "bot";
+  @IsString() @MaxLength(4000) t: string;
 }
 
-export class TestimonialDto {
-  @IsString() @MaxLength(LONG) quote: string;
-  @IsString() @MaxLength(80) name: string;
-  @IsString() @MaxLength(80) company: string;
+/** What a visitor sends from the form or the assistant. */
+export class NewLeadDto {
+  @IsString() @MaxLength(200) name: string;
+  /** Email or phone, to answer them. */
+  @IsString() @Matches(/\S/) @MaxLength(200) to: string;
+  @IsArray() @ArrayMaxSize(9) @IsString({ each: true }) @MaxLength(40, { each: true }) what: string[];
+  @IsString() @MaxLength(40) stage: string;
+  @IsString() @MaxLength(40) when: string;
+  @IsString() @MaxLength(4000) note: string;
+  @IsIn(["ar", "en"]) lang: "ar" | "en";
+  @IsIn(["form", "chat"]) src: "form" | "chat";
+  @IsOptional() @IsArray() @ArrayMaxSize(24) @ValidateNested({ each: true }) @Type(() => TalkDto) talk?: TalkDto[];
 }
 
-export class SocialDto {
-  @IsString() @MaxLength(40) name: string;
-  @IsString() @MaxLength(300) url: string;
+export class NoteDto {
+  @IsString() @MaxLength(4000) t: string;
+  @IsNumber() at: number;
 }
 
-/** Everything on the site except the projects. */
-export class SiteDto {
-  @IsString() @MaxLength(40) brand: string;
-  @IsString() @MaxLength(6) short: string;
-  @IsString() @MaxLength(200) tagline: string;
-  @IsString() @MaxLength(LONG) subline: string;
-  @IsEmail() email: string;
-  @IsString() @MaxLength(120) location: string;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => StatDto) stats: StatDto[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => FounderDto) founders: FounderDto[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => ServiceDto) services: ServiceDto[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => StepDto) process: StepDto[];
-  @IsArray() @IsString({ each: true }) stack: string[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => TestimonialDto) testimonials: TestimonialDto[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => SocialDto) socials: SocialDto[];
+/** A whole message as the dashboard keeps it. */
+export class LeadDto {
+  @IsString() @MaxLength(200) name: string;
+  @IsString() @MaxLength(200) to: string;
+  @IsString() @MaxLength(20) src: string;
+  @IsArray() @ArrayMaxSize(9) @IsString({ each: true }) @MaxLength(40, { each: true }) what: string[];
+  @IsString() @MaxLength(40) stage: string;
+  @IsString() @MaxLength(40) when: string;
+  @IsString() @MaxLength(4000) note: string;
+  @IsOptional() @IsIn(["ar", "en"]) lang?: "ar" | "en";
+  @IsOptional() @IsArray() @ArrayMaxSize(24) @ValidateNested({ each: true }) @Type(() => TalkDto) talk?: TalkDto[];
+  @IsIn(["new", "doing", "sent", "won", "closed"]) st: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(500) @ValidateNested({ each: true }) @Type(() => NoteDto) notes?: NoteDto[];
+  @IsOptional() @Matches(/^(\d{4}-\d{2}-\d{2})?$/) due?: string;
+  @IsOptional() @IsString() @MaxLength(200) who?: string;
+  @IsOptional() @IsString() @MaxLength(8000) reply?: string;
+  /** Milliseconds. */
+  @IsNumber() at: number;
 }
 
-export class FeatureDto {
-  @IsString() @MaxLength(120) title: string;
-  @IsString() @MaxLength(LONG) desc: string;
-}
-
-export class QuoteDto {
-  @IsString() @MaxLength(LONG) text: string;
-  @IsString() @MaxLength(80) name: string;
-}
-
-export class LinksDto {
-  @IsOptional() @IsString() @MaxLength(300) live?: string;
-  @IsOptional() @IsString() @MaxLength(300) store?: string;
-}
-
-export class ProjectDto {
-  /** Lowercase letters, digits and dashes; the page lives at /work/<slug>. */
-  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) @MaxLength(60) slug: string;
-  @IsOptional() @IsBoolean() published?: boolean;
-  @IsString() @MaxLength(80) title: string;
-  @IsString() @MaxLength(80) category: string;
-  @IsIn(["web", "mobile"]) kind: string;
-  @IsInt() year: number;
-  @Matches(/^#[0-9a-fA-F]{6}$/) color: string;
-  @IsArray() @IsString({ each: true }) @ArrayMaxSize(20) tags: string[];
-  @IsString() @MaxLength(LONG) desc: string;
-  @IsString() @MaxLength(120) client: string;
-  @IsString() @MaxLength(120) role: string;
-  @IsString() @MaxLength(80) duration: string;
-  @IsString() @MaxLength(120) platforms: string;
-  @IsString() @MaxLength(LONG) challenge: string;
-  @IsString() @MaxLength(LONG) solution: string;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => FeatureDto) features: FeatureDto[];
-  @IsArray() @ValidateNested({ each: true }) @Type(() => StatDto) results: StatDto[];
-  @IsOptional() @ValidateNested() @Type(() => QuoteDto) quote?: QuoteDto | null;
-  @IsOptional() @ValidateNested() @Type(() => LinksDto) links?: LinksDto | null;
-  /** Image URLs. [0] is the cover and home thumbnail, [1..3] the screens (or [0..2] when cover is set). */
-  @IsArray() @IsString({ each: true }) @ArrayMaxSize(12) shots: string[];
-  /** Optional images for the main plate, e.g. three phones. */
-  @IsArray() @IsString({ each: true }) @ArrayMaxSize(6) cover: string[];
-}
-
-export class OrderDto {
-  /** Every project id, in the order the site should show them. */
-  @IsArray() @IsInt({ each: true }) ids: number[];
+export class MissDto {
+  @IsString() @Matches(/\S/) @MaxLength(2000) q: string;
 }

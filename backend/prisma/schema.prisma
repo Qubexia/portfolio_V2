@@ -14,37 +14,54 @@ model Admin {
   password String
 }
 
-/// One row (id 1): brand, contact, stats, founders, services, process, stack, testimonials, socials.
-model Site {
-  id        Int      @id @default(1)
+/// One JSON document per key: "draft" (what the dashboard edits), "live" (what the website shows), "conf" (dashboard settings).
+/// Draft and live are overlays: only what differs from the site's original content. See src/overlay.ts.
+/// "old-content" is the content of the previous dashboard, kept by the migration that replaced it.
+model Doc {
+  key       String   @id
   data      Json
   updatedAt DateTime @updatedAt
 }
 
-model Project {
-  id        Int      @id @default(autoincrement())
-  slug      String   @unique
-  position  Int      @default(0)
-  published Boolean  @default(true)
-  title     String
-  category  String
-  kind      String   @default("web")
-  year      Int
-  color     String
-  tags      String[]
-  desc      String
-  client    String
-  role      String
-  duration  String
-  platforms String
-  challenge String
-  solution  String
-  features  Json     @default("[]")
-  results   Json     @default("[]")
-  quote     Json?
-  links     Json?
-  shots     String[]
-  cover     String[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+/// One row per publish.
+model Version {
+  id   String   @id @default(cuid())
+  at   DateTime @default(now())
+  /// How many changes it had, and the names of the first ones.
+  n    Int
+  what String[]
+  data Json
+}
+
+/// A request from the website's form or assistant, or a contact added by hand in the dashboard.
+model Lead {
+  id     String   @id @default(cuid())
+  at     DateTime @default(now())
+  name   String   @default("")
+  /// Email or phone, as written.
+  to     String   @default("")
+  src    String   @default("form")
+  what   String[]
+  stage  String   @default("")
+  when   String   @default("")
+  note   String   @default("")
+  lang   String   @default("ar")
+  /// The conversation with the assistant: [{ r: "user" | "bot", t }]
+  talk   Json     @default("[]")
+  /// new, doing, sent, won, closed
+  st     String   @default("new")
+  /// Team notes: [{ t, at }]
+  notes  Json     @default("[]")
+  /// Follow-up day, YYYY-MM-DD
+  due    String   @default("")
+  who    String   @default("")
+  reply  String   @default("")
+
+  @@index([at])
+}
+
+/// A question the assistant could not answer.
+model Miss {
+  q  String   @id
+  at DateTime @default(now())
 }
