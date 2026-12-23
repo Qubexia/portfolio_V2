@@ -58,6 +58,7 @@ model Lead {
   /// What is being written, not sent yet.
   reply  String   @default("")
   sent   Reply[]
+  got    Answer[]
 
   @@index([at])
 }
@@ -73,6 +74,29 @@ model Reply {
   text   String
   /// The mail server took it. False while sending, and stays false when the connection was lost at the end: it may have arrived.
   ok     Boolean  @default(false)
+  /// Its Message-ID and subject: how a client's answer finds it, and how the next reply stays in the same conversation.
+  messageId String @default("")
+  subject   String @default("")
+
+  @@index([leadId])
+  @@index([messageId])
+}
+
+/// A client's answer, read from the studio's mailbox.
+model Answer {
+  /// Its Message-ID
+  id      String   @id
+  lead    Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  leadId  String
+  at      DateTime
+  /// Can be another address than the request's.
+  from    String
+  subject String   @default("")
+  /// The new words only. Empty when there was no text in it.
+  text    String   @default("")
+  /// Names of what was attached. The files stay in the mailbox.
+  files   String[]
+  seen    Boolean  @default(false)
 
   @@index([leadId])
 }

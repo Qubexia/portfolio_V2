@@ -65,6 +65,13 @@ export class LeadDto {
   @IsNumber() at: number;
   /** The replies sent, as the API gave them. Ignored: only sending adds to them. */
   @Allow() sent?: unknown;
+  /** The client's answers. Ignored in the same way. */
+  @Allow() got?: unknown;
+}
+
+export class SeenDto {
+  /** The answers that were on the screen. One that came in meanwhile stays new. */
+  @IsArray() @ArrayMaxSize(500) @IsString({ each: true }) ids: string[];
 }
 
 export class ReplyDto {

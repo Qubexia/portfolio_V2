@@ -24,6 +24,6 @@ export const upload = async blob => { const f = new FormData(); f.append('file',
 /* what the dashboard keeps, by name */
 export const state = () => api('GET', '/state'), inbox = () => api('GET', '/inbox'), version = id => api('GET', '/versions/' + id);
 export const saveDraft = data => api('PUT', '/draft', { data }), publish = (data, n, what) => api('POST', '/publish', { data, n, what }), saveConf = ({ tpl, noSample }) => api('PUT', '/conf', { ...(tpl && { tpl }), ...(noSample && { noSample: true }) });
-export const saveLead = ({ id, sample, sent, ...m }) => api('PUT', '/leads/' + id, m), dropLead = id => api('DELETE', '/leads/' + id), sendReply = (id, key, text) => api('POST', `/leads/${id}/reply`, { key, text });
+export const saveLead = ({ id, sample, sent, got, ...m }) => api('PUT', '/leads/' + id, m), dropLead = id => api('DELETE', '/leads/' + id), sendReply = (id, key, text) => api('POST', `/leads/${id}/reply`, { key, text }), seen = (id, ids) => api('PUT', `/leads/${id}/seen`, { ids });
 export const addMiss = q => api('POST', '/misses', { q }), dropMiss = q => api('DELETE', '/misses', { q });
 export const login = async (email, password) => token.set((await api('POST', '/auth/login', { email, password })).token), me = () => api('GET', '/auth/me'), password = (current, next) => api('PUT', '/auth/password', { current, next });

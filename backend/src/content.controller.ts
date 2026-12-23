@@ -4,16 +4,18 @@ import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { timingSafeEqual } from "crypto";
 import type { Request } from "express";
 import { AdminGuard } from "./auth";
-import { ConfDto, DraftDto, LeadDto, MissDto, NewLeadDto, PublishDto, ReplyDto } from "./content.dto";
-import { type Lead, Prisma, type Reply } from "./generated/prisma/client";
+import { ConfDto, DraftDto, LeadDto, MissDto, NewLeadDto, PublishDto, ReplyDto, SeenDto } from "./content.dto";
+import { type Answer, type Lead, Prisma, type Reply } from "./generated/prisma/client";
+import { subjectFor } from "./letter";
 import { MailError, MailService } from "./mail.service";
+import { MailboxService } from "./mailbox.service";
 import { checkOverlay, type Overlay, publicView } from "./overlay";
 import { PrismaService } from "./prisma.service";
 import { RevalidateService } from "./revalidate.service";
 
 /** The dashboard counts time in milliseconds. */
-const lead = ({ at, sent, ...l }: Lead & { sent: Reply[] }) => ({ ...l, at: at.getTime(), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
-const withSent = { sent: { orderBy: { at: "asc" } } } satisfies Prisma.LeadInclude;
+const lead = ({ at, sent, got, ...l }: Lead & { sent: Reply[]; got: Answer[] }) => ({ ...l, at: at.getTime(), got: got.map((a) => ({ id: a.id, at: a.at.getTime(), from: a.from, t: a.text, files: a.files, seen: a.seen })), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
+const withSent = { sent: { orderBy: { at: "asc" } }, got: { orderBy: { at: "asc" } } } satisfies Prisma.LeadInclude;
 const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Newest questions kept for the dashboard. */
 const MISSES = 40;
@@ -68,7 +70,7 @@ export class PublicController {
 @UseGuards(AdminGuard)
 @Controller()
 export class DashboardController {
-  constructor(private db: PrismaService, private site: RevalidateService, private mail: MailService) {}
+  constructor(private db: PrismaService, private site: RevalidateService, private mail: MailService, private box: MailboxService) {}
 
   /** Everything the dashboard needs to open, in one call. Versions come without their content. */
   @Get("state")
@@ -86,7 +88,7 @@ export class DashboardController {
   @Get("inbox")
   async inbox() {
     const [leads, misses] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" }, include: withSent }), this.db.miss.findMany({ orderBy: { at: "desc" } })]);
-    return { leads: leads.map(lead), misses: misses.map((m) => m.q) };
+    return { leads: leads.map(lead), mailbox: this.box.state, misses: misses.map((m) => m.q) };
   }
 
   /** Saves the draft. The website does not change. */
@@ -126,7 +128,7 @@ export class DashboardController {
   /** Adds a message or saves changes to it. */
   @Put("leads/:id")
   async saveLead(@Param("id") id: string, @Body() body: LeadDto) {
-    const { talk, notes, at, sent: _, ...l } = body, data = { ...l, at: new Date(at), talk: json(talk ?? []), notes: json(notes ?? []) };
+    const { talk, notes, at, sent: _, got: __, ...l } = body, data = { ...l, at: new Date(at), talk: json(talk ?? []), notes: json(notes ?? []) };
     return lead(await this.db.lead.upsert({ where: { id }, create: { id, ...data }, update: data, include: withSent }));
   }
 
@@ -136,10 +138,14 @@ export class DashboardController {
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async reply(@Param("id") id: string, @Body() body: ReplyDto) {
-    const to = await this.db.lead.findUniqueOrThrow({ where: { id } }), text = body.text.trim(), address = to.to.trim();
+    const to = await this.db.lead.findUniqueOrThrow({ where: { id }, include: withSent }), text = body.text.trim(), address = to.to.trim();
+    // It goes on in the same conversation in the client's mail app: that needs the ids so far and the same subject.
+    const past = [...to.sent.filter((r) => r.ok && r.messageId).map((r) => ({ id: r.messageId, at: r.at, subject: r.subject })), ...to.got.filter((a) => a.id.startsWith("<"))].sort((a, b) => +a.at - +b.at);
+    const about = past.filter((p) => p.subject).at(-1)?.subject, subject = about ? (/^\s*(re|رد)\s*:/i.test(about) ? about : "Re: " + about) : subjectFor(text);
+    const messageId = `<${body.key}@${process.env.SMTP_USER?.split("@")[1] || "localhost"}>`;
     // The key goes in before sending, so a second click finds it.
     try {
-      await this.db.reply.create({ data: { id: body.key, leadId: id, to: address, text } });
+      await this.db.reply.create({ data: { id: body.key, leadId: id, to: address, text, messageId, subject } });
     } catch (e) {
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
       const was = await this.db.reply.findUnique({ where: { id: body.key } });
@@ -147,7 +153,7 @@ export class DashboardController {
       throw new ConflictException("This reply is being sent, or it is not sure that it arrived");
     }
     try {
-      await this.mail.send({ to: address, text });
+      await this.mail.send({ to: address, text, subject, messageId, references: past.slice(-20).map((p) => p.id) });
     } catch (e) {
       const why = e instanceof MailError ? e.why : "unsure";
       if (why !== "unsure") await this.db.reply.delete({ where: { id: body.key } });
@@ -156,6 +162,13 @@ export class DashboardController {
     await this.db.reply.update({ where: { id: body.key }, data: { ok: true, at: new Date() } });
     await this.db.lead.updateMany({ where: { id, st: "new" }, data: { st: "doing" } });
     return lead(await this.db.lead.update({ where: { id }, data: { reply: "" }, include: withSent }));
+  }
+
+  /** The team read these answers. */
+  @Put("leads/:id/seen")
+  async seen(@Param("id") leadId: string, @Body() body: SeenDto) {
+    await this.db.answer.updateMany({ where: { leadId, id: { in: body.ids } }, data: { seen: true } });
+    return { ok: true };
   }
 
   @Delete("leads/:id")
