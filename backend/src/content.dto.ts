@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { Allow, ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, ValidateBy, ValidateNested } from "class-validator";
+import { Allow, ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from "class-validator";
 import type { Overlay } from "./overlay";
 
 export class DraftDto {
@@ -38,6 +38,34 @@ export class NewLeadDto {
   @IsIn(["ar", "en"]) lang: "ar" | "en";
   @IsIn(["form", "chat"]) src: "form" | "chat";
   @IsOptional() @IsArray() @ArrayMaxSize(24) @ValidateNested({ each: true }) @Type(() => TalkDto) talk?: TalkDto[];
+}
+
+/** What a client writes on the website's /review page. */
+export class NewReviewDto {
+  @IsString() @Matches(/\S/) @MaxLength(100) name: string;
+  @IsString() @MaxLength(120) role: string;
+  @IsString() @MaxLength(120) work: string;
+  @IsString() @MinLength(10) @MaxLength(2000) text: string;
+  /** Email or phone. Only the team sees it. */
+  @IsString() @Matches(/\S/) @MaxLength(200) contact: string;
+  /** They agreed to have it published. */
+  @IsIn([true]) agree: true;
+}
+
+/** A review copied from another site. It needs the address of the original, so anyone can check it. */
+export class CopiedReviewDto {
+  @IsString() @Matches(/\S/) @MaxLength(100) name: string;
+  @IsString() @MaxLength(120) role: string;
+  @IsString() @MaxLength(120) work: string;
+  @IsString() @Matches(/\S/) @MaxLength(2000) text: string;
+  @IsIn(["mostaql", "other"]) src: "mostaql" | "other";
+  @IsString() @MaxLength(500) @Matches(/^https:\/\/[^\s"<>]+$/) url: string;
+  /** Milliseconds: when the client wrote it. */
+  @IsNumber() at: number;
+}
+
+export class ReviewStateDto {
+  @IsIn(["on", "off"]) st: "on" | "off";
 }
 
 export class NoteDto {

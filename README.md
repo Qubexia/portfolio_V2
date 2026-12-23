@@ -34,6 +34,14 @@ The original content, in English and Arabic, is in [`lib/site/data`](lib/site/da
 
 With `API_URL` set, the form and the assistant send requests to the dashboard's inbox, and the questions the assistant could not answer go to its page. They pass through the website's server (`/api/lead`, `/api/miss`), which adds the visitor's address so the API can limit each visitor. Without `API_URL` the form opens an email.
 
+### Client reviews
+
+Send past clients the link `/review` (it stays out of search). What they write waits in the dashboard under "آراء العملاء" and is on the website only after someone approves it there. The section is not on the page while there is no approved review.
+
+- What a client wrote in the form cannot be edited, only published, hidden or deleted. Their email or phone never leaves the dashboard.
+- Reviews copied from Mostaql are added by hand in the same place, word for word, and need the address of the original. The website links to it.
+- The website shows the newest 12.
+
 Replies written in the inbox go out by email from the studio's own mailbox (`SMTP_*` in `backend/.env`), with a copy to it, and each one stays under its request. A reply counts as sent only when the mail server takes it. When the connection drops at the very end it is marked as unsure, and nothing is sent twice by itself. Without `SMTP_HOST` the button opens the mail app, and phone numbers always open WhatsApp.
 
 The client's answers are read from the same mailbox over IMAP and appear in the conversation. An answer belongs to a request when it replies to one of our messages or comes from the client's address; nothing else in the mailbox is kept or shown. The mailbox is opened read-only, so nothing in it is moved, deleted or marked as read. Attachments appear by name and stay in the mailbox, and what lands in its spam folder is not read. `IMAP_HOST=off` switches this off.

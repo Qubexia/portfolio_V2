@@ -1,6 +1,6 @@
 /* The agency page. English is the text, Arabic waits beside it in data-ar. */
 import { dress } from "./overlay";
-import { allProjects, folders, footer, names, services, stats, timeline, timelineLead } from "./parts";
+import { allProjects, folders, footer, letters, names, services, stats, timeline, timelineLead } from "./parts";
 import type { SiteData } from "./types";
 
 /** Question and answer, English then Arabic. Questions added in the dashboard come after them. */
@@ -52,6 +52,13 @@ const SECTIONS: Record<string, (d: SiteData) => string> = {
 
   proof: (d) => `<section id="proof"><div class="in"><div class="top2"><h2 data-k="t.proof.1" data-ar="كم استغرقت مشاريعنا">How long our projects took</h2><div>${timelineLead(d)}</div></div>
 <div class="sched"><div class="mon" aria-hidden="true"><i style="inset-inline-start:12.50%"><span data-k="t.proof.3" data-ar="شهر">1 month</span></i><i style="inset-inline-start:25.00%"><span data-k="t.proof.4" data-ar="2">2</span></i><i style="inset-inline-start:37.50%"><span data-k="t.proof.5" data-ar="3">3</span></i><i style="inset-inline-start:50.00%"><span data-k="t.proof.6" data-ar="4">4</span></i><i style="inset-inline-start:62.50%"><span data-k="t.proof.7" data-ar="5">5</span></i><i style="inset-inline-start:75.00%"><span data-k="t.proof.8" data-ar="6">6</span></i><i style="inset-inline-start:87.50%"><span data-k="t.proof.9" data-ar="7">7</span></i><i style="inset-inline-start:100.00%"><span data-k="t.proof.10" data-ar="8 أشهر">8 months</span></i></div><ul class="lines">${timeline(d)}</ul></div><p class="more">${allProjects(d)}</p></div></section>`,
+
+  /* not on the page before there is a review to show */
+  reviews: (d) => {
+    if (!d.o.reviews?.length) return "";
+    const { pick, pile } = letters(d);
+    return `<section id="reviews"><div class="in letters"><div class="lh"><h2 data-k="t.reviews.1" data-ar="ماذا قال عملاؤنا">What our clients said</h2><p class="lead2" data-k="t.reviews.2" data-ar="بكلماتهم كما كتبوها، ومع كل رأي مصدره.">In their own words, each with where it comes from.</p></div>${pile}${pick}</div><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="worn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/><feComposite in2="n" operator="arithmetic" k1="1.6" k2=".25"/></filter></svg></section>`;
+  },
 
   faq: (d) => `<section id="faq"><div class="in faq"><div><h2 data-k="t.faq.1" data-ar="قبل أن تسأل">Before you ask</h2><div class="spot" id="hq"></div></div><div>${questions(d)}</div></div></section>`,
 
