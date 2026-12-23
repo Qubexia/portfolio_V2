@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CasePage from "@/components/case-page";
-import { getContent } from "@/lib/api";
+import Site from "@/components/site";
+import { getSite } from "@/lib/content";
+import { plain } from "@/lib/site/overlay";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return (await getContent()).projects.map((project) => ({ slug: project.slug }));
+  return (await getSite()).cases.map((c) => ({ slug: c.s }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = (await getContent()).projects.find((p) => p.slug === slug);
+  const project = (await getSite()).cases.find((c) => c.s === slug);
   if (!project) return { title: "Missing page" };
-  return { title: project.title, description: project.desc };
+  return { title: `${plain(project.n)}, a BLACKCODE project`, description: plain(project.d) };
 }
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  const content = await getContent();
-  if (!content.projects.some((p) => p.slug === slug)) notFound();
-  return <CasePage slug={slug} content={content} />;
+  const data = await getSite();
+  if (!data.cases.some((c) => c.s === slug)) notFound();
+  return <Site data={data} view={{ k: "case", s: slug }} />;
 }

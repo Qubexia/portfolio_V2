@@ -1,0 +1,689 @@
+[
+  {
+    "s": "molnz",
+    "n": "Molnz",
+    "t": "Super app",
+    "y": 2026,
+    "c": "#b4432c",
+    "sh": "sweep",
+    "d": "One super app for food and retail ordering, live auctions, reservations and digital products, run from a single Arabic admin.",
+    "did": "Backend, admin dashboard and seller app",
+    "on": "Web admin, iOS, Android",
+    "tm": "18 weeks",
+    "q": "Molnz wanted several businesses under one brand: restaurant and retail ordering, live auctions, service bookings and digital products. Each had its own rules, money flows and people, yet customers, sellers and the operations team had to share one account, one wallet and one place to work.",
+    "a": "We built a modular Laravel backend with thirteen business modules that share identity, orders, delivery and finance, an Arabic-first Vue dashboard where every platform has its own workspace, and a Flutter seller app. Live auction rooms run on a timer that resets with every bid, and every payment lands in a per-party ledger that settles cleanly.",
+    "f": [
+      ["Live auction rooms", "Scheduled rooms, a bid timer with an extension window, agent inspection and hand-over between agents.", "molnz2"],
+      ["Order desk", "Manual and scheduled orders, live status counts, returns and delivery routing in one queue.", "molnz-orders"],
+      ["Finance ledger", "An account per store, agent and courier, with statements, settlements and held deposits.", "molnz-finance"],
+      ["Seller app", "Flutter app for products, branches, campaigns, chat, reports and payouts.", ""]
+    ],
+    "r": [["13", "business modules"], ["230+", "database tables"], ["340+", "commits in 4 months"]],
+    "k": "Laravel, Vue 3, Flutter, a modular monolith",
+    "v": ["molnz1", "molnz2", 1],
+    "ar": {
+      "n": "مولنز",
+      "t": "تطبيق شامل",
+      "d": "تطبيق واحد لطلب الطعام والتسوّق والمزادات المباشرة والحجوزات والمنتجات الرقمية، يُدار كله من لوحة تحكم عربية واحدة.",
+      "did": "الخادم ولوحة التحكم وتطبيق البائع",
+      "on": "لوحة ويب وiOS وAndroid",
+      "tm": "18 أسبوعًا",
+      "q": "أرادت مولنز جمع عدة أنشطة تحت علامة واحدة: طلبات المطاعم والمتاجر، والمزادات المباشرة، وحجز الخدمات، والمنتجات الرقمية. لكل نشاط قواعده وحركة أمواله وفريقه، ومع ذلك كان على العملاء والبائعين وفريق التشغيل أن يتشاركوا حسابًا واحدًا ومحفظة واحدة ومكان عمل واحدًا.",
+      "a": "بنينا خادمًا معياريًا بـ Laravel يضم ثلاث عشرة وحدة أعمال تتشارك الهوية والطلبات والتوصيل والمالية، ولوحة تحكم عربية أولًا بـ Vue لكل منصة فيها مساحتها الخاصة، وتطبيقًا للبائعين بـ Flutter. تعمل غرف المزاد بمؤقّت يتجدد مع كل مزايدة، وتُسجَّل كل دفعة في دفتر حسابات لكل طرف يُسوّى بوضوح.",
+      "f": [
+        ["غرف مزاد مباشرة", "غرف مجدولة، ومؤقّت مزايدة قابل للتمديد، ومعاينة من الوكلاء وتسليم بينهم."],
+        ["مكتب الطلبات", "طلبات يدوية ومجدولة، وعدّادات حالة مباشرة، ومرتجعات وتوزيع للتوصيل في قائمة واحدة."],
+        ["دفتر الحسابات", "حساب لكل متجر ووكيل ومندوب، مع كشوف وتسويات وتأمينات محجوزة."],
+        ["تطبيق البائع", "تطبيق Flutter للمنتجات والفروع والحملات والمحادثات والتقارير والمستحقات."]
+      ],
+      "r": [["13", "وحدة أعمال"], ["230+", "جدول في قاعدة البيانات"], ["340+", "تحديث برمجي خلال 4 أشهر"]],
+      "k": "Laravel, Vue 3, Flutter, Modular monolith"
+    }
+  },
+  {
+    "s": "evo",
+    "n": "EVO",
+    "t": "Social app",
+    "y": 2026,
+    "c": "#6d5b98",
+    "sh": "spiral",
+    "d": "An Arabic-first social network with posts, stories, chat and live audio rooms, built to feel as fluid as the apps people already use.",
+    "did": "Mobile app, API and admin dashboard",
+    "on": "iOS, Android, web admin",
+    "tm": "9 weeks",
+    "q": "Arabic speakers spend their evenings on social apps that treat right-to-left as an afterthought. EVO wanted a network built for them from the first pixel: a feed, stories, private chat and live audio rooms that feel as familiar as the big platforms, plus a Premium tier that pays for it.",
+    "a": "We designed RTL as the default rather than a flip, with one component system across light and dark themes. Behind the Expo app sits a modular NestJS API on PostgreSQL and Redis: real-time chat over sockets, LiveKit audio rooms, push notifications, Apple and Google sign-in, and RevenueCat subscriptions, all moderated from a React admin dashboard.",
+    "f": [
+      ["Feed and posts", "For-you, following and latest timelines with replies, reposts, polls and hashtags.", "evo1"],
+      ["Create anything", "One button for a post, a story or a live audio room.", "evo2"],
+      ["Yours to style", "Light and dark themes, accent colours and text size, all RTL-native.", "evo-settings"],
+      ["Live audio Spaces", "Hosted rooms with speakers and listeners, powered by LiveKit.", ""]
+    ],
+    "r": [["61", "data models"], ["30+", "API modules"], ["106", "specified requirements"]],
+    "k": "React Native, Expo, NestJS, PostgreSQL, LiveKit",
+    "v": ["evo1", "evo2", 0],
+    "ar": {
+      "n": "EVO",
+      "t": "تطبيق تواصل اجتماعي",
+      "d": "شبكة اجتماعية عربية أولًا، فيها منشورات وقصص ومحادثات وغرف صوتية مباشرة، بسلاسة التطبيقات التي اعتادها الناس.",
+      "did": "تطبيق الموبايل والـ API ولوحة التحكم",
+      "on": "iOS وAndroid ولوحة ويب",
+      "tm": "9 أسابيع",
+      "q": "يقضي المتحدثون بالعربية أمسياتهم على تطبيقات تتعامل مع الكتابة من اليمين إلى اليسار كأمر ثانوي. أرادت EVO شبكة مبنية لهم من أول بكسل: خلاصة وقصص ومحادثات خاصة وغرف صوتية مباشرة مألوفة مثل المنصات الكبرى، مع اشتراك مميز يموّلها.",
+      "a": "صمّمنا الاتجاه العربي كأساس لا كنسخة معكوسة، بنظام مكوّنات واحد للوضعين الفاتح والداكن. خلف تطبيق Expo يعمل API معياري بـ NestJS على PostgreSQL وRedis: محادثة لحظية، وغرف صوتية عبر LiveKit، وإشعارات، ودخول بحساب Apple وGoogle، واشتراكات عبر RevenueCat، وكلها تُدار من لوحة تحكم بـ React.",
+      "f": [
+        ["الخلاصة والمنشورات", "خطوط زمنية لك ولمن تتابعهم وللأحدث، مع ردود وإعادة نشر واستطلاعات ووسوم."],
+        ["أنشئ أي شيء", "زر واحد لمنشور أو قصة أو غرفة صوتية مباشرة."],
+        ["على ذوقك", "وضع فاتح وداكن، وألوان مميزة وحجم خط، وكلها عربية من الأساس."],
+        ["مساحات صوتية مباشرة", "غرف بمضيف ومتحدثين ومستمعين، تعمل بـ LiveKit."]
+      ],
+      "r": [["61", "نموذج بيانات"], ["30+", "وحدة API"], ["106", "متطلبات موثّقة"]]
+    }
+  },
+  {
+    "s": "visionway",
+    "n": "VisionWay",
+    "t": "Mobility platform",
+    "y": 2026,
+    "c": "#3f8577",
+    "sh": "road",
+    "d": "Intercity ride-sharing for Jordan. Drivers publish road trips, passengers book seats on the same route, and operations run from one dashboard.",
+    "did": "Mobile app, API and admin dashboard",
+    "on": "iOS, Android, web admin",
+    "tm": "8 months",
+    "q": "Travelling between Jordanian cities meant waiting for a full minibus or paying for a whole taxi, while private cars made the same trip with empty seats. A platform had to match the two safely: verified drivers, seat-level bookings, cash payments that still leave a trail, and fair penalties when someone does not show up.",
+    "a": "We built a Flutter app with separate passenger and driver journeys on a modular NestJS API over PostgreSQL and PostGIS for route search. Phone OTP sign-in, recurring trips, seat plans per vehicle, live tracking over sockets with a public share link, masked calls and in-trip chat all sit behind a React dashboard that approves drivers, settles wallets and sets fees per country.",
+    "f": [
+      ["Trips on a map", "Pick a destination, see the route and a distance-based price before you book.", "vision2"],
+      ["Seat-level booking", "Book one or more seats, auto-pick seats, mixed-gender rules respected.", "vision-bookings"],
+      ["Operations dashboard", "Live KPIs, driver approvals, wallets and fees per country in one place.", "vision-dashboard"],
+      ["Live tracking", "Real-time driver location, with a public link family can follow.", ""]
+    ],
+    "r": [["32", "API modules"], ["76", "database migrations"], ["167", "commits in 8 months"]],
+    "k": "Flutter, NestJS, PostgreSQL, PostGIS, React",
+    "v": ["vision1", "vision2", 0],
+    "ar": {
+      "n": "VisionWay",
+      "t": "منصة تنقّل",
+      "d": "مشاركة رحلات بين مدن الأردن. ينشر السائقون رحلاتهم، ويحجز الركاب مقاعد على الطريق نفسه، ويُدار التشغيل من لوحة واحدة.",
+      "did": "تطبيق الموبايل والـ API ولوحة التحكم",
+      "on": "iOS وAndroid ولوحة ويب",
+      "tm": "8 أشهر",
+      "q": "كان السفر بين المدن الأردنية يعني انتظار امتلاء الحافلة الصغيرة أو دفع أجرة سيارة كاملة، بينما تقطع السيارات الخاصة الطريق نفسه بمقاعد فارغة. كان على المنصة أن تجمع الطرفين بأمان: سائقون موثّقون، وحجز بالمقعد، ودفع نقدي يترك أثرًا، وجزاءات عادلة عند التغيّب.",
+      "a": "بنينا تطبيق Flutter برحلتين منفصلتين للراكب والسائق، على API معياري بـ NestJS فوق PostgreSQL وPostGIS للبحث عن المسارات. الدخول برمز على الهاتف، والرحلات المتكررة، ومخطط المقاعد لكل مركبة، والتتبع المباشر برابط قابل للمشاركة، والمكالمات المخفية والمحادثة داخل الرحلة، كلها خلف لوحة React تعتمد السائقين وتسوّي المحافظ وتحدد الرسوم لكل دولة.",
+      "f": [
+        ["الرحلة على الخريطة", "اختر وجهتك وشاهد المسار والسعر حسب المسافة قبل أن تحجز."],
+        ["حجز بالمقعد", "احجز مقعدًا أو أكثر، أو اترك الاختيار للتطبيق، مع مراعاة قواعد الجلوس."],
+        ["لوحة التشغيل", "مؤشرات مباشرة، واعتماد السائقين، والمحافظ والرسوم لكل دولة في مكان واحد."],
+        ["تتبع مباشر", "موقع السائق لحظة بلحظة، برابط عام تتابعه العائلة."]
+      ],
+      "r": [["32", "وحدة API"], ["76", "تحديثًا لبنية البيانات"], ["167", "تحديثًا برمجيًا خلال 8 أشهر"]]
+    }
+  },
+  {
+    "s": "realestate",
+    "n": "Al-Wasit",
+    "t": "Real estate marketplace",
+    "y": 2026,
+    "c": "#2f4f78",
+    "sh": "arch",
+    "d": "A property marketplace for Al-Muthanna, Iraq. Owners and brokers list homes, buyers post what they need, and every listing is reviewed before it goes live.",
+    "did": "Mobile app, API and admin dashboard",
+    "on": "iOS, Android, web admin",
+    "tm": "5 months",
+    "q": "In Samawah, homes changed hands through word of mouth and scattered social posts. Buyers could not compare prices by neighbourhood, brokers missed people looking for exactly what they had, and fake or stale listings made every number suspect.",
+    "a": "We built an Arabic-first React Native app on a NestJS API over PostgreSQL. Owners and brokers publish listings with photos and video, buyers search by neighbourhood or post a request that fans out instantly to the brokers in their area, and an admin dashboard reviews every listing, approves brokers and handles reports.",
+    "f": [
+      ["Requests that find brokers", "Post what you need once; every broker in the area is notified at once.", "estate-request"],
+      ["Admin overview", "Users, listings, requests and open reports at a glance, with charts by status.", "estate-dashboard"],
+      ["Listing review queue", "Nothing goes live unreviewed: approve, reject with a reason, or remove.", "estate-review"],
+      ["Search by neighbourhood", "Filter by deal, type and area, with prices in Iraqi dinar.", "estate-search"]
+    ],
+    "r": [["84", "API endpoints"], ["24", "app screens"], ["72", "automated test files"]],
+    "k": "React Native, Expo, NestJS, PostgreSQL, React",
+    "v": ["estate1", "estate2", 0],
+    "ar": {
+      "n": "الوسيط",
+      "t": "سوق عقاري",
+      "d": "سوق عقاري لمحافظة المثنى في العراق. يعرض الملاك والوسطاء العقارات، وينشر المشترون طلباتهم، ويُراجَع كل إعلان قبل نشره.",
+      "did": "تطبيق الموبايل والـ API ولوحة التحكم",
+      "on": "iOS وAndroid ولوحة ويب",
+      "tm": "5 أشهر",
+      "q": "في السماوة كانت البيوت تنتقل من يد إلى يد بالكلام والمنشورات المتفرقة. لم يستطع المشترون مقارنة الأسعار بين الأحياء، وفات الوسطاءَ من يبحث عمّا لديهم تمامًا، وجعلت الإعلانات الوهمية والقديمة كل رقم موضع شك.",
+      "a": "بنينا تطبيقًا عربيًا أولًا بـ React Native على API بـ NestJS فوق PostgreSQL. ينشر الملاك والوسطاء الإعلانات بالصور والفيديو، ويبحث المشترون حسب الحي أو ينشرون طلبًا يصل فورًا إلى وسطاء المنطقة، وتراجع لوحة التحكم كل إعلان وتعتمد الوسطاء وتعالج البلاغات.",
+      "f": [
+        ["طلبات تصل إلى الوسطاء", "اكتب ما تحتاجه مرة واحدة، ويصل الإشعار إلى كل وسطاء المنطقة معًا."],
+        ["نظرة عامة للإدارة", "المستخدمون والإعلانات والطلبات والبلاغات في نظرة واحدة، برسوم حسب الحالة."],
+        ["مراجعة الإعلانات", "لا يُنشر شيء دون مراجعة: اعتماد، أو رفض مع السبب، أو حذف."],
+        ["بحث حسب الحي", "تصفية حسب نوع الصفقة والعقار والمنطقة، والأسعار بالدينار العراقي."]
+      ],
+      "r": [["84", "نقطة API"], ["24", "شاشة في التطبيق"], ["72", "ملف اختبار آلي"]]
+    }
+  },
+  {
+    "s": "buildstore",
+    "n": "Build Store",
+    "t": "B2B marketplace",
+    "y": 2026,
+    "c": "#c98532",
+    "sh": "steps",
+    "d": "A construction-materials marketplace for Kuwait. Contractors compare supplier prices for the same item, order or request quotations, and pay on account.",
+    "did": "Mobile app, database and admin dashboard",
+    "on": "iOS, Android, web admin",
+    "tm": "3 months",
+    "q": "Contractors in Kuwait priced a single job by phoning a dozen suppliers for cement, pipes and fittings, then chased invoices across paper and WhatsApp. Suppliers had no way to publish prices once and reach companies that buy on credit with several people ordering for different sites.",
+    "a": "We built an Arabic-first Expo app with separate buyer and seller journeys on Supabase: Postgres with row-level security for every company, server functions for checkout, wallets, returns and quotation awards, and realtime order updates. Each product lists every supplier’s price cheapest-first, companies add team members per site, and a React dashboard runs accounts, the catalog, orders, returns and wallets.",
+    "f": [
+      ["Browse by trade", "Structural, plumbing, electrical, HVAC and more, down to the exact fitting.", "build-category"],
+      ["Buyers and sellers", "One app, two journeys: shop and compare, or publish prices and manage orders.", "build-role"],
+      ["Company accounts", "Commercial-register sign-up, team members per site, and credit terms.", "build-company"],
+      ["Price comparison", "Every supplier’s price for the same item, cheapest first, in Kuwaiti dinar.", ""]
+    ],
+    "r": [["116", "app screens"], ["322", "database migrations"], ["262", "commits in 9 weeks"]],
+    "k": "React Native, Expo, Supabase, PostgreSQL, React",
+    "v": ["build1", "build2", 0],
+    "ar": {
+      "n": "Build Store",
+      "t": "سوق بين الشركات",
+      "d": "سوق لمواد البناء في الكويت. يقارن المقاولون أسعار الموردين للصنف نفسه، ويطلبون مباشرة أو يطلبون عرض سعر، ويدفعون بالآجل.",
+      "did": "تطبيق الموبايل وقاعدة البيانات ولوحة التحكم",
+      "on": "iOS وAndroid ولوحة ويب",
+      "tm": "3 أشهر",
+      "q": "كان المقاول في الكويت يسعّر العمل الواحد بالاتصال باثني عشر موردًا للإسمنت والأنابيب والوصلات، ثم يلاحق الفواتير بين الورق وواتساب. ولم تكن لدى الموردين طريقة لنشر أسعارهم مرة واحدة والوصول إلى شركات تشتري بالآجل ويطلب فيها عدة أشخاص لمواقع مختلفة.",
+      "a": "بنينا تطبيقًا عربيًا أولًا بـ Expo برحلتين منفصلتين للمشتري والبائع على Supabase: عزل لبيانات كل شركة على مستوى الصفوف، ودوال خادم للدفع والمحافظ والمرتجعات وترسية عروض الأسعار، وتحديثات طلبات لحظية. يعرض كل منتج أسعار الموردين من الأرخص، وتضيف الشركات أعضاء فريقها لكل موقع، وتدير لوحة React الحسابات والأصناف والطلبات والمحافظ.",
+      "f": [
+        ["تصفّح حسب المجال", "إنشائي وصحي وكهرباء وتكييف وغيرها، وصولًا إلى القطعة المطلوبة تمامًا."],
+        ["مشترون وبائعون", "تطبيق واحد برحلتين: تسوّق وقارن، أو انشر أسعارك وأدر طلباتك."],
+        ["حسابات الشركات", "تسجيل بالسجل التجاري، وأعضاء فريق لكل موقع، وشروط ائتمان."],
+        ["مقارنة الأسعار", "سعر كل مورد للصنف نفسه، من الأرخص، بالدينار الكويتي."]
+      ],
+      "r": [["116", "شاشة في التطبيق"], ["322", "تحديثًا لبنية البيانات"], ["262", "تحديثًا برمجيًا خلال 9 أسابيع"]]
+    }
+  },
+  {
+    "s": "harajcom",
+    "n": "Harajcom",
+    "t": "Classifieds and coupons",
+    "y": 2026,
+    "c": "#58804f",
+    "sh": "loop",
+    "d": "A classifieds and coupons marketplace for the Gulf, with price negotiation, time-limited deals, a wallet with escrow and a 44-section admin panel.",
+    "did": "Product, API and web platform",
+    "on": "Web, mobile web, admin panel",
+    "tm": "9 weeks",
+    "q": "Gulf classifieds sites are crowded with stale ads, haggling that happens off-platform, and sellers no buyer can trust. The client wanted one place for second-hand ads and merchant coupons, with negotiation, payment and disputes kept inside the site, in Arabic and English, across several countries and currencies.",
+    "a": "We built a Laravel API and a Next.js web app as one monorepo. Every ad can open a negotiation, coupons count down to expiry, and money moves through a ledgered wallet with holds that freeze funds while a dispute is open. Accounts earn points and medals, and the admin panel reviews ads, settles disputes, runs coupons, invoices, memberships and site content, with every decision written down as an ADR.",
+    "f": [
+      ["Search that narrows fast", "Category, country, city, budget and rating filters over live results.", "haraj-search"],
+      ["Coupons with a clock", "Merchant deals with original and discounted price and a live countdown.", "haraj2"],
+      ["Admin ad review", "Every ad, its owner, price and status in one table, ready to act on.", "haraj-admin"],
+      ["Disputes with escrow", "Open a dispute and the money is held until an admin settles it.", ""]
+    ],
+    "r": [["398", "API routes"], ["384", "automated test files"], ["481", "commits in 9 weeks"]],
+    "k": "Laravel, Next.js, MySQL, TypeScript",
+    "v": ["haraj1", "haraj2", 1],
+    "ar": {
+      "n": "حراجكم",
+      "t": "إعلانات وكوبونات",
+      "d": "سوق إعلانات وكوبونات للخليج، بالتفاوض على السعر، وعروض محددة المدة، ومحفظة بضمان للمبالغ، ولوحة تحكم من 44 قسمًا.",
+      "did": "المنتج والـ API ومنصة الويب",
+      "on": "الويب وويب الموبايل ولوحة تحكم",
+      "tm": "9 أسابيع",
+      "q": "تزدحم مواقع الإعلانات الخليجية بإعلانات قديمة، ومساومة تجري خارج المنصة، وبائعين لا يثق بهم المشتري. أراد العميل مكانًا واحدًا لإعلانات المستعمل وكوبونات التجار، يبقى فيه التفاوض والدفع والنزاع داخل الموقع، بالعربية والإنجليزية، ولعدة دول وعملات.",
+      "a": "بنينا API بـ Laravel وتطبيق ويب بـ Next.js في مستودع واحد. يمكن لكل إعلان أن يفتح تفاوضًا، وتعدّ الكوبونات تنازليًا حتى انتهائها، وتتحرك الأموال عبر محفظة بدفتر حسابات يجمّد المبلغ ما دام النزاع مفتوحًا. تكسب الحسابات نقاطًا وأوسمة، وتراجع لوحة التحكم الإعلانات وتفصل في النزاعات وتدير الكوبونات والفواتير والعضويات والمحتوى، وكل قرار تقني موثّق.",
+      "f": [
+        ["بحث يضيق بسرعة", "تصفية حسب القسم والدولة والمدينة والميزانية والتقييم على نتائج مباشرة."],
+        ["كوبونات بعدّاد", "عروض تجار بالسعر الأصلي والمخفّض وعدّ تنازلي مباشر."],
+        ["مراجعة الإعلانات", "كل إعلان وصاحبه وسعره وحالته في جدول واحد جاهز للإجراء."],
+        ["نزاعات بضمان", "افتح نزاعًا، ويبقى المبلغ محجوزًا حتى تفصل الإدارة فيه."]
+      ],
+      "r": [["398", "مسار API"], ["384", "ملف اختبار آلي"], ["481", "تحديثًا برمجيًا خلال 9 أسابيع"]]
+    }
+  },
+  {
+    "s": "fawateer",
+    "ds": [
+      "One wallet for every receipt. Tills push invoices in, and each one lands on the buyer’s phone by mobile number.",
+      "محفظة واحدة لكل إيصال. ترسل أنظمة البيع الفواتير، فتصل كل فاتورة إلى هاتف المشتري برقم جواله."
+    ],
+    "n": "Aman Fawatiri",
+    "t": "Digital invoices",
+    "y": 2026,
+    "c": "#3c7f95",
+    "sh": "roll",
+    "d": "One wallet for every receipt. Merchants’ tills push invoices in, and each one lands on the buyer’s phone by mobile number.",
+    "did": "Mobile app, API and admin dashboard",
+    "on": "iOS, Android, web admin",
+    "tm": "5 weeks",
+    "q": "Paper receipts fade and e-mailed ones get lost, so warranties and returns depend on finding a slip nobody kept. Merchants already issue invoices from their own systems; what was missing was a way to hand each one to the buyer without changing how the merchant sells.",
+    "a": "We built a signed ingestion API that any POS or ERP can push to: each invoice gets an internal number and follows its source through every later update, cancel or return. Buyers sign in with their mobile number and find every invoice already waiting, from every shop. The same app has a merchant mode for branches and staff, and an Arabic-first admin dashboard runs merchants, packages, subscriptions and the audit log.",
+    "f": [
+      ["Sign in with your number", "A one-time code, and every invoice sent to that number is yours.", "fawat-login"],
+      ["Every invoice in one list", "Search, filter by warranty, or group by shop.", "fawat-list"],
+      ["Admin oversight", "Every invoice from every merchant, branch and status in one table.", "fawat-admin"],
+      ["Invoices, as issued", "Line items, payment method and a PDF copy to share.", "fawat-invoice"]
+    ],
+    "r": [["179", "API routes"], ["55", "app screens"], ["215", "commits in 5 weeks"]],
+    "k": "React Native, Expo, Laravel, MySQL, React",
+    "v": ["fawat1", "fawat-login", 0],
+    "ar": {
+      "n": "أمان فواتيري",
+      "t": "فواتير رقمية",
+      "d": "محفظة واحدة لكل إيصال. ترسل أنظمة البيع الفواتير، فتصل كل فاتورة إلى هاتف المشتري برقم جواله.",
+      "did": "تطبيق الموبايل والـ API ولوحة التحكم",
+      "on": "iOS وAndroid ولوحة ويب",
+      "tm": "5 أسابيع",
+      "q": "الإيصالات الورقية تبهت والإلكترونية تضيع، فيتوقف الضمان والإرجاع على ورقة لم يحتفظ بها أحد. التجار يصدرون الفواتير من أنظمتهم أصلًا، وما كان ينقص هو طريقة لتسليم كل فاتورة إلى المشتري دون تغيير طريقة البيع.",
+      "a": "بنينا API موقّعًا يستقبل الفواتير من أي نظام نقاط بيع أو ERP: لكل فاتورة رقم داخلي وتتبع مصدرها مع كل تعديل أو إلغاء أو إرجاع. يدخل المشتري برقم جواله فيجد كل فواتيره في انتظاره من كل المتاجر. وفي التطبيق نفسه وضع للتاجر لإدارة الفروع والموظفين، ولوحة تحكم عربية أولًا تدير المنشآت والباقات والاشتراكات وسجل التدقيق.",
+      "f": [
+        ["ادخل برقم جوالك", "رمز لمرة واحدة، وكل فاتورة أُرسلت إلى الرقم تصبح لك."],
+        ["كل فواتيرك في قائمة", "ابحث، أو صفِّ حسب الضمان، أو اجمعها حسب المتجر."],
+        ["إشراف كامل", "كل فاتورة من كل منشأة وفرع وحالة في جدول واحد."],
+        ["الفاتورة كما صدرت", "البنود وطريقة الدفع ونسخة PDF للمشاركة."]
+      ],
+      "r": [["179", "مسار API"], ["55", "شاشة في التطبيق"], ["215", "تحديثًا برمجيًا خلال 5 أسابيع"]]
+    }
+  },
+  {
+    "s": "darzah",
+    "ds": [
+      "Every tailoring shop gets its own store for ready-made thobes, made-to-measure orders and fitting appointments.",
+      "لكل محل خياطة متجره الخاص: أثواب جاهزة وطلبات تفصيل ومواعيد قياس."
+    ],
+    "n": "Darzah",
+    "t": "Tailoring commerce",
+    "y": 2026,
+    "c": "#a2643f",
+    "sh": "thread",
+    "d": "A platform that gives every tailoring shop its own store: ready-made thobes, made-to-measure orders and fitting appointments, under the shop’s own name.",
+    "did": "Platform, store app and merchant dashboard",
+    "on": "iOS, Android, web store, merchant dashboard",
+    "tm": "6 weeks",
+    "q": "Tailors sell two very different things: garments off the rail, and thobes cut to a customer’s measurements from a fabric and a model they choose. Generic store builders handle the first and ignore the second, so most shops still take tailoring orders on paper and over WhatsApp.",
+    "a": "We built Darzah as a platform rather than a shop: each tailor gets a store under its own name, an app and a web storefront on one Node.js and MongoDB backend. Customers buy ready-made pieces or walk through a tailoring flow: fabric, model, measurements, then a delivery or fitting slot. Merchants run orders, products, customers, appointments and reports from one dashboard.",
+    "f": [
+      ["Choose the fabric", "Cotton, wool and linen with colour, weight and price per metre.", "darzah-fabrics"],
+      ["Orders in one place", "Purchases and tailoring orders with status, payment and delivery date.", "darzah-orders"],
+      ["Reports that add up", "Sales, net profit and costs for any period, compared with the last.", "darzah-reports"],
+      ["Made to measure", "Pick a thobe model, add measurements and book a fitting.", "darzah-models"]
+    ],
+    "r": [["418", "app screens"], ["285", "API test files"], ["833", "commits in 6 weeks"]],
+    "k": "React Native, Expo, Node.js, MongoDB, Next.js",
+    "v": ["darzah1", "darzah-tailoring", 0],
+    "ar": {
+      "n": "درزة",
+      "t": "تجارة الخياطة",
+      "d": "منصة تمنح كل محل خياطة متجره الخاص: أثواب جاهزة، وطلبات تفصيل، ومواعيد قياس، باسم المحل نفسه.",
+      "did": "المنصة وتطبيق المتجر ولوحة التاجر",
+      "on": "iOS وAndroid ومتجر ويب ولوحة تاجر",
+      "tm": "6 أسابيع",
+      "q": "يبيع الخياطون شيئين مختلفين تمامًا: ملابس جاهزة، وأثوابًا تُفصَّل على قياس العميل من قماش وموديل يختارهما. منصات المتاجر العامة تتولى الأول وتتجاهل الثاني، لذلك ما زالت معظم المحلات تستقبل طلبات التفصيل على الورق وواتساب.",
+      "a": "بنينا درزة كمنصة لا كمتجر: يحصل كل خياط على متجر باسمه وتطبيق وواجهة ويب على خادم واحد بـ Node.js وMongoDB. يشتري العميل قطعًا جاهزة، أو يمشي في مسار التفصيل: القماش، ثم الموديل، ثم القياسات، ثم موعد التسليم أو القياس. ويدير التاجر الطلبات والمنتجات والعملاء والمواعيد والتقارير من لوحة واحدة.",
+      "f": [
+        ["اختر القماش", "قطن وصوف وكتان، باللون والوزن والسعر للمتر."],
+        ["الطلبات في مكان واحد", "مشتريات وطلبات تفصيل بالحالة والدفع وتاريخ التسليم."],
+        ["تقارير مضبوطة", "المبيعات وصافي الربح والتكاليف لأي فترة، مقارنة بالتي قبلها."],
+        ["تفصيل على القياس", "اختر موديل الثوب، وأضف القياسات، واحجز موعد القياس."]
+      ],
+      "r": [["418", "شاشة في التطبيق"], ["285", "ملف اختبار للـ API"], ["833", "تحديثًا برمجيًا خلال 6 أسابيع"]]
+    }
+  },
+  {
+    "s": "asema",
+    "ds": [
+      "Celebrities curate the shelves. Shoppers follow the people they trust and buy from their picks.",
+      "ينسّق المشاهير الرفوف، ويتابع المتسوقون من يثقون بهم ويشترون من اختياراتهم."
+    ],
+    "n": "Asima",
+    "t": "Social marketplace",
+    "y": 2026,
+    "c": "#8e4a6b",
+    "sh": "flower",
+    "d": "A multi-vendor marketplace where celebrities curate the shelves, shoppers follow the people they trust, and daily games pay out in rewards.",
+    "did": "Mobile app, API and admin dashboard",
+    "on": "iOS, Android, web, admin panel",
+    "tm": "3 months",
+    "q": "Influencer recommendations sell, but the sale happens somewhere else and the influencer rarely sees it. The client wanted a marketplace where stores list their products, celebrities build their own shelves from them, and every order tracks back to the person who recommended it.",
+    "a": "We built one Laravel platform with a Vue storefront, an Expo app and an admin panel. Vendors run their stores, celebrities get a page with their picks and social links, and commissions follow each order to the influencer who drove it. A lucky wheel, match predictions and free-gift offers bring shoppers back every day, and the admin panel manages orders, vendors, celebrities, payouts and campaigns.",
+    "f": [
+      ["Play to win", "A daily lucky wheel and match predictions that pay out in rewards.", "asima-rewards"],
+      ["Every order tracked", "Status, vendor, buyer and total for each order, across all stores.", "asima-orders"],
+      ["Celebrities on board", "Admins approve influencers and manage their pages and payouts.", "asima-celebs"],
+      ["Shelves by people you trust", "Each celebrity has a page of picks, sorted by category.", "asima-celebrity"]
+    ],
+    "r": [["67", "app screens"], ["127", "API routes"], ["167", "admin pages"]],
+    "k": "React Native, Expo, Laravel, Vue",
+    "v": ["asima1", "asima-celebrity", 0],
+    "ar": {
+      "n": "أسيما",
+      "t": "تسوّق اجتماعي",
+      "d": "سوق متعدد البائعين ينسّق المشاهير رفوفه، ويتابع فيه المتسوقون من يثقون بهم، مع ألعاب يومية بمكافآت.",
+      "did": "تطبيق الموبايل والـ API ولوحة التحكم",
+      "on": "iOS وAndroid والويب ولوحة تحكم",
+      "tm": "3 أشهر",
+      "q": "توصيات المؤثرين تبيع، لكن البيع يتم في مكان آخر ونادرًا ما يصل أثره إلى صاحب التوصية. أراد العميل سوقًا تعرض فيه المتاجر منتجاتها، ويبني منها المشاهير رفوفهم، ويعود كل طلب إلى الشخص الذي أوصى به.",
+      "a": "بنينا منصة واحدة بـ Laravel، بواجهة متجر بـ Vue وتطبيق Expo ولوحة تحكم. يدير البائعون متاجرهم، وللمشاهير صفحات باختياراتهم وروابطهم، وتتبع العمولة كل طلب إلى المؤثر الذي جاء به. وتعيد عجلة الحظ وتوقّع المباريات والهدايا المجانية المتسوقين كل يوم، وتدير لوحة التحكم الطلبات والبائعين والمشاهير والمستحقات والحملات.",
+      "f": [
+        ["العب واربح", "عجلة حظ يومية وتوقّعات مباريات تُدفع مكافآت."],
+        ["كل طلب متتبَّع", "الحالة والبائع والمشتري والإجمالي لكل طلب عبر كل المتاجر."],
+        ["انضمام المشاهير", "تعتمد الإدارة المؤثرين وتدير صفحاتهم ومستحقاتهم."],
+        ["رفوف ممن تثق بهم", "لكل شخصية صفحة باختياراتها، مرتبة حسب القسم."]
+      ],
+      "r": [["67", "شاشة في التطبيق"], ["127", "مسار API"], ["167", "صفحة في لوحة التحكم"]]
+    }
+  },
+  {
+    "s": "orbit-hr",
+    "n": "Orbit HR",
+    "t": "Enterprise system",
+    "y": 2026,
+    "c": "#4f5f8a",
+    "sh": "orbit",
+    "d": "Attendance, leave, sprints and daily reports for a 200-person company.",
+    "did": "Product, design and full build",
+    "on": "Web, mobile web",
+    "tm": "14 weeks",
+    "q": "The company ran attendance on spreadsheets, projects in chat groups and reports by email. Managers had no single view of who was working on what, and every month-end was a manual reconciliation.",
+    "a": "We built one workspace for the whole company: check-in and remote presence, leave requests with approvals, projects split into sprints, and an end-of-day report that writes itself from the tasks people actually touched.",
+    "f": [
+      ["Presence board", "Live view of who is in, remote or on leave, by department."],
+      ["Sprint planning", "Backlogs, sprints and a review flow between dev and design."],
+      ["Daily reports", "Auto-drafted from tracked tasks, edited in seconds."],
+      ["Role-based access", "Every screen respects who you are and what you may see."]
+    ],
+    "r": [["200+", "daily users"], ["70%", "less admin time"], ["14w", "idea to launch"]],
+    "k": "Laravel, Vue, MySQL",
+    "ar": {
+      "n": "Orbit HR",
+      "t": "نظام مؤسسي",
+      "d": "الحضور والإجازات والسبرنتات والتقارير اليومية لشركة من 200 موظف.",
+      "did": "المنتج والتصميم والتنفيذ الكامل",
+      "on": "الويب وويب الموبايل",
+      "tm": "14 أسبوعًا",
+      "q": "كانت الشركة تدير الحضور في جداول، والمشاريع في مجموعات محادثة، والتقارير بالبريد. لم يكن لدى المديرين صورة واحدة عمّن يعمل على ماذا، وكانت نهاية كل شهر تسوية يدوية.",
+      "a": "بنينا مساحة عمل واحدة للشركة كلها: تسجيل الحضور والعمل عن بُعد، وطلبات إجازة بموافقات، ومشاريع مقسّمة إلى سبرنتات، وتقرير نهاية يوم يكتب نفسه من المهام التي عمل عليها الناس فعلًا.",
+      "f": [
+        ["لوحة الحضور", "عرض مباشر لمن هو حاضر أو عن بُعد أو في إجازة، حسب القسم."],
+        ["تخطيط السبرنت", "قوائم مهام وسبرنتات ومسار مراجعة بين التطوير والتصميم."],
+        ["تقارير يومية", "تُكتب تلقائيًا من المهام المسجّلة، وتُعدَّل في ثوانٍ."],
+        ["صلاحيات حسب الدور", "كل شاشة تحترم من أنت وما يحق لك أن تراه."]
+      ],
+      "r": [["200+", "مستخدم يوميًا"], ["70%", "وقت إداري أقل"], ["14", "أسبوعًا من الفكرة إلى الإطلاق"]]
+    }
+  },
+  {
+    "s": "throwline",
+    "n": "Throwline",
+    "t": "Mobile app",
+    "y": 2025,
+    "c": "#b95f45",
+    "sh": "throw",
+    "d": "A social app for sharing memories with friends, with real-time feeds.",
+    "did": "Mobile app, API and design system",
+    "on": "iOS, Android",
+    "tm": "12 weeks",
+    "q": "The founders wanted a private, friends-only place to share old memories, without the noise of public social networks, and it had to feel instant on slow connections.",
+    "a": "An Expo app with optimistic UI, offline-first caching and a real-time feed. Media is compressed on device and uploaded in the background, so posting never blocks the user.",
+    "f": [
+      ["Memory feed", "Real-time timeline that loads instantly from cache."],
+      ["Circles", "Share with small groups instead of everyone."],
+      ["On this day", "Resurfaces memories from past years."],
+      ["Background uploads", "Photos and video upload without waiting."]
+    ],
+    "r": [["4.8", "store rating out of 5"], ["30k", "memories shared"], ["60fps", "feed scrolling"]],
+    "k": "React Native, Expo, Node.js",
+    "ar": {
+      "n": "Throwline",
+      "t": "تطبيق موبايل",
+      "d": "تطبيق اجتماعي لمشاركة الذكريات مع الأصدقاء، بخلاصة لحظية.",
+      "did": "تطبيق الموبايل والـ API ونظام التصميم",
+      "on": "iOS وAndroid",
+      "tm": "12 أسبوعًا",
+      "q": "أراد المؤسسون مكانًا خاصًا بالأصدقاء فقط لمشاركة الذكريات القديمة، بعيدًا عن ضجيج الشبكات العامة، وأن يبدو فوريًا حتى على الاتصال البطيء.",
+      "a": "تطبيق Expo بواجهة تستجيب قبل ردّ الخادم، وتخزين يعمل دون اتصال، وخلاصة لحظية. تُضغط الوسائط على الجهاز وتُرفع في الخلفية، فلا يوقف النشر المستخدم أبدًا.",
+      "f": [
+        ["خلاصة الذكريات", "خط زمني لحظي يظهر فورًا من التخزين المحلي."],
+        ["الدوائر", "شارك مع مجموعات صغيرة بدل الجميع."],
+        ["في مثل هذا اليوم", "يعيد إليك ذكريات من السنوات الماضية."],
+        ["رفع في الخلفية", "تُرفع الصور والفيديو دون انتظار."]
+      ],
+      "r": [["4.8", "من 5 تقييم المتجر"], ["30,000", "ذكرى تمت مشاركتها"], ["60", "إطارًا في الثانية عند التمرير"]]
+    }
+  },
+  {
+    "s": "bayan-learn",
+    "n": "Bayan Learn",
+    "t": "Web platform",
+    "y": 2025,
+    "c": "#5c7d4a",
+    "sh": "climb",
+    "d": "An e-learning platform with courses, payments and live sessions.",
+    "did": "Platform design and engineering",
+    "on": "Web",
+    "tm": "16 weeks",
+    "q": "Courses were sold through messages and bank transfers, with videos shared as links. There was no way to track progress, certify students or scale beyond a few hundred learners.",
+    "a": "A full learning platform: course builder for instructors, checkout with online payments, progress tracking, quizzes, certificates and scheduled live sessions.",
+    "f": [
+      ["Course builder", "Instructors build lessons, quizzes and resources themselves."],
+      ["Payments", "One-off and bundle checkout with invoices."],
+      ["Live sessions", "Scheduled classes with reminders and recordings."],
+      ["Certificates", "Generated automatically on course completion."]
+    ],
+    "r": [["5k+", "students"], ["3x", "revenue growth"], ["98%", "uptime"]],
+    "k": "Next.js, Tailwind, Stripe",
+    "ar": {
+      "n": "Bayan Learn",
+      "t": "منصة ويب",
+      "d": "منصة تعليم إلكتروني بدورات ومدفوعات وجلسات مباشرة.",
+      "did": "تصميم المنصة وهندستها",
+      "on": "الويب",
+      "tm": "16 أسبوعًا",
+      "q": "كانت الدورات تُباع بالرسائل والتحويلات البنكية، والفيديوهات تُرسل كروابط. لم تكن هناك طريقة لتتبع التقدم أو منح الشهادات أو تجاوز بضع مئات من المتعلمين.",
+      "a": "منصة تعليم متكاملة: أداة بناء دورات للمدرّسين، ودفع إلكتروني، وتتبع للتقدم، واختبارات وشهادات، وجلسات مباشرة مجدولة.",
+      "f": [
+        ["بناء الدورات", "يبني المدرّسون الدروس والاختبارات والمواد بأنفسهم."],
+        ["المدفوعات", "شراء دورة أو باقة، مع فواتير."],
+        ["جلسات مباشرة", "حصص مجدولة بتذكيرات وتسجيلات."],
+        ["الشهادات", "تصدر تلقائيًا عند إتمام الدورة."]
+      ],
+      "r": [["5000+", "طالب"], ["3x", "نمو الإيرادات"], ["98%", "وقت التشغيل"]]
+    }
+  },
+  {
+    "s": "waypoint-maps",
+    "n": "Waypoint Maps",
+    "t": "Mobile app",
+    "y": 2025,
+    "c": "#2f7a74",
+    "sh": "pin",
+    "d": "A location-first app with custom map layers and live tracking.",
+    "did": "Mobile architecture and build",
+    "on": "iOS, Android",
+    "tm": "10 weeks",
+    "q": "Field teams needed to see points of interest, routes and each other’s positions on one map, with custom layers that standard map apps don’t support.",
+    "a": "A file-based routed Expo app with a custom map layer system, clustering for thousands of markers and battery-aware live location sharing.",
+    "f": [
+      ["Custom layers", "Toggle zones, routes and markers per team."],
+      ["Live tracking", "Battery-aware location sharing in real time."],
+      ["Clustering", "Thousands of points, still smooth."],
+      ["Offline tiles", "Keeps working where signal drops."]
+    ],
+    "r": [["10k", "markers rendered"], ["40%", "faster dispatch"], ["10w", "to production"]],
+    "k": "Expo Router, Maps, TypeScript",
+    "ar": {
+      "n": "Waypoint Maps",
+      "t": "تطبيق موبايل",
+      "d": "تطبيق أساسه الموقع، بطبقات خرائط مخصصة وتتبع مباشر.",
+      "did": "هندسة تطبيق الموبايل وتنفيذه",
+      "on": "iOS وAndroid",
+      "tm": "10 أسابيع",
+      "q": "احتاجت فرق الميدان إلى رؤية النقاط والمسارات ومواقع بعضها على خريطة واحدة، بطبقات مخصصة لا تدعمها تطبيقات الخرائط المعتادة.",
+      "a": "تطبيق Expo بنظام طبقات خرائط خاص، وتجميع لآلاف العلامات، ومشاركة موقع مباشرة تراعي البطارية.",
+      "f": [
+        ["طبقات مخصصة", "أظهر المناطق والمسارات والعلامات أو أخفِها لكل فريق."],
+        ["تتبع مباشر", "مشاركة موقع لحظية تراعي البطارية."],
+        ["تجميع النقاط", "آلاف النقاط، وتظل الحركة سلسة."],
+        ["خرائط دون اتصال", "تستمر في العمل حيث تنقطع الشبكة."]
+      ],
+      "r": [["10,000", "علامة على الخريطة"], ["40%", "توزيع أسرع للمهام"], ["10", "أسابيع حتى الإطلاق"]],
+      "k": "Expo Router, Maps, TypeScript"
+    }
+  },
+  {
+    "s": "ledger-pro",
+    "n": "Ledger Pro",
+    "t": "SaaS",
+    "y": 2024,
+    "c": "#7a6448",
+    "sh": "ledger",
+    "d": "An invoicing and accounting suite for small businesses.",
+    "did": "MVP to v2, full stack",
+    "on": "Web",
+    "tm": "20 weeks",
+    "q": "Small businesses were juggling invoices in Word and expenses in notebooks. The founder needed an MVP fast, then a product that could handle thousands of accounts.",
+    "a": "A multi-tenant SaaS with invoicing, expenses, recurring billing and clear reports, backed by queues and caching so it stays fast as accounts grow.",
+    "f": [
+      ["Smart invoices", "Templates, taxes and reminders built in."],
+      ["Expenses", "Snap a receipt, categorise in one tap."],
+      ["Reports", "Profit, cash flow and VAT at a glance."],
+      ["Multi-tenant", "Each business fully isolated and secure."]
+    ],
+    "r": [["1200+", "businesses"], ["50k", "invoices sent"], ["200ms", "average response"]],
+    "k": "React, Laravel, Redis",
+    "ar": {
+      "n": "Ledger Pro",
+      "t": "برنامج سحابي",
+      "d": "نظام فواتير ومحاسبة للشركات الصغيرة.",
+      "did": "من النسخة الأولى إلى الثانية، بالكامل",
+      "on": "الويب",
+      "tm": "20 أسبوعًا",
+      "q": "كانت الشركات الصغيرة توزّع عملها بين فواتير في Word ومصروفات في الدفاتر. احتاج المؤسس إلى نسخة أولى بسرعة، ثم إلى منتج يحتمل آلاف الحسابات.",
+      "a": "نظام سحابي متعدد المستأجرين للفواتير والمصروفات والفوترة المتكررة والتقارير الواضحة، مدعوم بطوابير وتخزين مؤقت ليبقى سريعًا مع نمو الحسابات.",
+      "f": [
+        ["فواتير ذكية", "قوالب وضرائب وتذكيرات جاهزة."],
+        ["المصروفات", "صوّر الإيصال وصنّفه بلمسة واحدة."],
+        ["التقارير", "الربح والتدفق النقدي والضريبة في نظرة."],
+        ["عزل كامل", "بيانات كل شركة منفصلة وآمنة."]
+      ],
+      "r": [["1200+", "شركة"], ["50,000", "فاتورة مرسلة"], ["200", "ملي ثانية متوسط الاستجابة"]]
+    }
+  },
+  {
+    "s": "souq-express",
+    "n": "Souq Express",
+    "t": "E-commerce",
+    "y": 2024,
+    "c": "#b9782a",
+    "sh": "knot",
+    "d": "A multi-vendor marketplace with delivery tracking.",
+    "did": "Storefront and vendor tools",
+    "on": "Web, mobile web",
+    "tm": "12 weeks",
+    "q": "Dozens of small vendors wanted one marketplace, each managing their own catalogue, while customers expected one cart and one delivery experience.",
+    "a": "A fast headless storefront with vendor dashboards, split orders and live delivery tracking, all synced with the commerce backend.",
+    "f": [
+      ["Vendor dashboards", "Each seller manages stock, prices and orders."],
+      ["One cart", "Buy from many vendors in one checkout."],
+      ["Delivery tracking", "Live status from pickup to doorstep."],
+      ["Speed", "Static pages with instant search."]
+    ],
+    "r": [["60+", "vendors"], ["2.1s", "page load"], ["35%", "more conversions"]],
+    "k": "Next.js, the Shopify API",
+    "ar": {
+      "n": "Souq Express",
+      "t": "تجارة إلكترونية",
+      "d": "سوق متعدد البائعين مع تتبع للتوصيل.",
+      "did": "واجهة المتجر وأدوات البائعين",
+      "on": "الويب وويب الموبايل",
+      "tm": "12 أسبوعًا",
+      "q": "أراد عشرات البائعين الصغار سوقًا واحدًا يدير كل منهم فيه منتجاته، بينما توقّع العملاء سلة واحدة وتجربة توصيل واحدة.",
+      "a": "واجهة متجر سريعة منفصلة عن الخادم، بلوحات للبائعين وطلبات مقسّمة وتتبع مباشر للتوصيل، وكلها متزامنة مع نظام التجارة.",
+      "f": [
+        ["لوحات البائعين", "يدير كل بائع المخزون والأسعار والطلبات."],
+        ["سلة واحدة", "اشترِ من عدة بائعين في دفعة واحدة."],
+        ["تتبع التوصيل", "الحالة المباشرة من الاستلام إلى الباب."],
+        ["السرعة", "صفحات ثابتة وبحث فوري."]
+      ],
+      "r": [["60+", "بائعًا"], ["2.1", "ثانية لتحميل الصفحة"], ["35%", "زيادة في التحويل"]],
+      "k": "Next.js, Shopify API"
+    }
+  },
+  {
+    "s": "pulse-clinic",
+    "n": "Pulse Clinic",
+    "t": "Healthcare",
+    "y": 2024,
+    "c": "#a94a5f",
+    "sh": "pulse",
+    "d": "Clinic booking, patient records and doctor dashboards.",
+    "did": "Patient app and doctor dashboard",
+    "on": "iOS, Android, web",
+    "tm": "14 weeks",
+    "q": "Bookings were made by phone, records lived on paper, and doctors had no view of their day until patients arrived.",
+    "a": "A patient app for booking and reminders, a doctor dashboard with schedules and records, and secure sync between both.",
+    "f": [
+      ["Online booking", "Pick doctor, time and branch in seconds."],
+      ["Patient records", "History, prescriptions and files in one place."],
+      ["Reminders", "Fewer no-shows with smart notifications."],
+      ["Doctor dashboard", "The whole day at a glance."]
+    ],
+    "r": [["45%", "fewer no-shows"], ["8k", "bookings a month"], ["3", "branches"]],
+    "k": "Flutter, Firebase",
+    "ar": {
+      "n": "Pulse Clinic",
+      "t": "رعاية صحية",
+      "d": "حجز العيادات وسجلات المرضى ولوحات للأطباء.",
+      "did": "تطبيق المريض ولوحة الطبيب",
+      "on": "iOS وAndroid والويب",
+      "tm": "14 أسبوعًا",
+      "q": "كانت الحجوزات تتم بالهاتف، والسجلات على الورق، ولا يرى الأطباء يومهم إلا عند وصول المرضى.",
+      "a": "تطبيق للمريض للحجز والتذكيرات، ولوحة للطبيب بالجداول والسجلات، ومزامنة آمنة بينهما.",
+      "f": [
+        ["حجز إلكتروني", "اختر الطبيب والوقت والفرع في ثوانٍ."],
+        ["سجلات المرضى", "التاريخ المرضي والوصفات والملفات في مكان واحد."],
+        ["التذكيرات", "غياب أقل بإشعارات ذكية."],
+        ["لوحة الطبيب", "اليوم كله في نظرة واحدة."]
+      ],
+      "r": [["45%", "غياب أقل عن المواعيد"], ["8000", "حجز شهريًا"], ["3", "فروع"]]
+    }
+  },
+  {
+    "s": "atlas-crm",
+    "n": "Atlas CRM",
+    "t": "Enterprise system",
+    "y": 2023,
+    "c": "#47566b",
+    "sh": "eight",
+    "d": "A client portal and CRM with tasks, files and approvals.",
+    "did": "CRM and client portal",
+    "on": "Web",
+    "tm": "12 weeks",
+    "q": "Client feedback arrived by email, WhatsApp and calls. Files got lost, approvals were unclear and nobody knew which version was final.",
+    "a": "A CRM with a client-facing portal: every project has its updates, files and approval requests in one thread the client can see.",
+    "f": [
+      ["Client portal", "Clients see progress, files and requests."],
+      ["Approvals", "Clear approve or request-changes flow."],
+      ["Tasks and files", "Everything attached to the right project."],
+      ["Activity history", "Who did what, and when."]
+    ],
+    "r": [["80+", "active clients"], ["60%", "faster approvals"], ["0", "lost files since"]],
+    "k": "Laravel, Livewire",
+    "ar": {
+      "n": "Atlas CRM",
+      "t": "نظام مؤسسي",
+      "d": "بوابة عملاء ونظام CRM بمهام وملفات وموافقات.",
+      "did": "نظام CRM وبوابة العملاء",
+      "on": "الويب",
+      "tm": "12 أسبوعًا",
+      "q": "كانت ملاحظات العملاء تصل بالبريد وواتساب والمكالمات. ضاعت ملفات، ولم تكن الموافقات واضحة، ولم يعرف أحد أي نسخة هي النهائية.",
+      "a": "نظام CRM ببوابة للعميل: لكل مشروع تحديثاته وملفاته وطلبات الموافقة في مسار واحد يراه العميل.",
+      "f": [
+        ["بوابة العميل", "يرى العميل التقدم والملفات والطلبات."],
+        ["الموافقات", "مسار واضح للاعتماد أو طلب التعديل."],
+        ["المهام والملفات", "كل شيء مرتبط بالمشروع الصحيح."],
+        ["سجل النشاط", "من فعل ماذا، ومتى."]
+      ],
+      "r": [["80+", "عميلًا نشطًا"], ["60%", "موافقات أسرع"], ["0", "ملفات ضائعة منذ الإطلاق"]]
+    }
+  }
+]

@@ -1,0 +1,221 @@
+[
+  {
+    "s": "web",
+    "c": "#1a1816",
+    "sh": "web",
+    "p": ["harajcom", "bayan-learn", "souq-express"],
+    "n": ["Websites and web platforms", "المواقع ومنصات الويب"],
+    "d": ["Company sites, stores, portals and SaaS products that stay fast as they grow.", "مواقع شركات ومتاجر وبوابات ومنتجات سحابية تبقى سريعة وهي تكبر."],
+    "h": ["A web platform your customers use and your team can run.", "منصة ويب يستخدمها عملاؤك ويديرها فريقك."],
+    "g": [
+      [
+        ["Customer-facing site", "الموقع الذي يراه العميل"],
+        ["Pages, search, accounts and checkout, in Arabic and English.", "صفحات وبحث وحسابات ودفع، بالعربية والإنجليزية."]
+      ],
+      [
+        ["Admin dashboard", "لوحة التحكم"],
+        ["Content, orders, users and reports, managed by your own team.", "المحتوى والطلبات والمستخدمون والتقارير، يديرها فريقك بنفسه."]
+      ],
+      [
+        ["Online payments", "الدفع الإلكتروني"],
+        ["One-off, bundle and recurring payments with invoices.", "دفعات مفردة وباقات ودفع متكرر، مع فواتير."]
+      ],
+      [
+        ["Multi-vendor or multi-tenant", "تعدد البائعين أو الشركات"],
+        ["Each seller or company with its own data and permissions.", "لكل بائع أو شركة بياناتها وصلاحياتها."]
+      ],
+      [
+        ["Search and filters", "بحث وتصفية"],
+        ["Results that narrow fast by category, city, budget and rating.", "نتائج تضيق بسرعة حسب القسم والمدينة والميزانية والتقييم."]
+      ],
+      [
+        ["Launch and follow-up", "الإطلاق والمتابعة"],
+        ["Deployment, monitoring and improvements after go-live.", "النشر والمراقبة والتحسين بعد الإطلاق."]
+      ]
+    ],
+    "w": [
+      ["You sell through messages and bank transfers and want one place for it.", "تبيع بالرسائل والتحويلات البنكية وتريد مكانًا واحدًا لذلك."],
+      ["Your current site cannot be edited without a developer.", "موقعك الحالي لا يُعدَّل دون مبرمج."],
+      ["You have an idea for a marketplace or a SaaS product.", "لديك فكرة سوق إلكتروني أو منتج سحابي."]
+    ]
+  },
+  {
+    "s": "mobile",
+    "c": "#1a1816",
+    "sh": "phone",
+    "p": ["evo", "visionway", "fawateer"],
+    "n": ["Mobile apps", "تطبيقات الموبايل"],
+    "d": ["iOS and Android from one codebase, with the backend and admin behind them.", "iOS وAndroid من كود واحد، ومعهما الخادم ولوحة التحكم."],
+    "h": ["One app on both stores, and everything it needs behind it.", "تطبيق واحد على المتجرين، وكل ما يحتاجه خلفه."],
+    "g": [
+      [
+        ["iOS and Android app", "تطبيق iOS وAndroid"],
+        ["Built once with Flutter or React Native, and feels native on both.", "يُبنى مرة واحدة بـ Flutter أو React Native، ويبدو أصليًا على الاثنين."]
+      ],
+      [
+        ["Sign-in and accounts", "الدخول والحسابات"],
+        ["Phone code, Apple and Google sign-in, profiles and roles.", "رمز الهاتف، والدخول بـ Apple وGoogle، والملفات والأدوار."]
+      ],
+      [
+        ["Notifications and real time", "الإشعارات والتحديث اللحظي"],
+        ["Push, chat, live status and tracking.", "إشعارات ومحادثة وحالة مباشرة وتتبع."]
+      ],
+      [
+        ["Maps and location", "الخرائط والموقع"],
+        ["Routes, custom layers and live location when the idea needs them.", "مسارات وطبقات خاصة وموقع مباشر حين تحتاجها الفكرة."]
+      ],
+      [
+        ["API and database", "الـ API وقاعدة البيانات"],
+        ["The engine behind the app, documented and tested.", "المحرك خلف التطبيق، موثّق ومختبَر."]
+      ],
+      [
+        ["Admin dashboard", "لوحة التحكم"],
+        ["Review content, approve users and follow the numbers.", "راجع المحتوى واعتمد المستخدمين وتابع الأرقام."]
+      ]
+    ],
+    "w": [
+      ["Your customers live on their phones and your service does not.", "عملاؤك على هواتفهم وخدمتك ليست هناك."],
+      ["You have an app that is slow or was never finished.", "لديك تطبيق بطيء أو لم يكتمل."],
+      ["You need an Arabic app that was designed for Arabic from the start.", "تحتاج تطبيقًا عربيًا صُمّم للعربية من البداية."]
+    ]
+  },
+  {
+    "s": "systems",
+    "c": "#1a1816",
+    "sh": "dash",
+    "p": ["orbit-hr", "atlas-crm", "pulse-clinic"],
+    "n": ["Business systems and ERP", "أنظمة الشركات وERP"],
+    "d": ["Attendance, projects, clients and records in one place instead of ten sheets.", "الحضور والمشاريع والعملاء والسجلات في مكان واحد بدل عشرة جداول."],
+    "h": ["The system your company works in, shaped around how you already work.", "النظام الذي تعمل عليه شركتك، مفصّل على طريقة عملك."],
+    "g": [
+      [
+        ["People and attendance", "الموظفون والحضور"],
+        ["Check-in, remote days, leave requests and approvals.", "تسجيل الحضور والعمل عن بُعد وطلبات الإجازة والموافقات."]
+      ],
+      [
+        ["Projects and tasks", "المشاريع والمهام"],
+        ["Backlogs, sprints, reviews and daily reports.", "قوائم مهام وسبرنتات ومراجعات وتقارير يومية."]
+      ],
+      [
+        ["Clients and approvals", "العملاء والموافقات"],
+        ["A portal where clients see progress, files and requests.", "بوابة يرى فيها العميل التقدم والملفات والطلبات."]
+      ],
+      [
+        ["Bookings and records", "الحجوزات والسجلات"],
+        ["Appointments, history and files, with reminders.", "المواعيد والسجل والملفات، مع تذكيرات."]
+      ],
+      [
+        ["Roles and permissions", "الأدوار والصلاحيات"],
+        ["Everyone sees what they should, and nothing more.", "كل شخص يرى ما يخصه، لا أكثر."]
+      ],
+      [["Reports", "التقارير"], ["The month-end numbers without the manual work.", "أرقام نهاية الشهر دون عمل يدوي."]]
+    ],
+    "w": [
+      ["Every month-end is a manual reconciliation.", "كل نهاية شهر تسوية يدوية."],
+      ["Work is spread over sheets, chat groups and email.", "العمل موزّع بين الجداول والمجموعات والبريد."],
+      ["Off-the-shelf software does not match how you work.", "البرامج الجاهزة لا تناسب طريقة عملك."]
+    ]
+  },
+  {
+    "s": "design",
+    "c": "#1a1816",
+    "sh": "cursor",
+    "p": ["evo", "orbit-hr", "throwline"],
+    "n": ["UI, UX and motion", "تصميم الواجهات والحركة"],
+    "d": ["Flows, screens and a design system people understand without a manual.", "مسارات وشاشات ونظام تصميم يفهمه الناس دون شرح."],
+    "h": ["See and click your product before a line of code is written.", "شاهد منتجك وتنقّل فيه قبل كتابة سطر كود."],
+    "g": [
+      [
+        ["User flows", "مسارات الاستخدام"],
+        ["Every step from opening the product to getting the job done.", "كل خطوة من فتح المنتج حتى إنجاز المهمة."]
+      ],
+      [["Wireframes", "النماذج الأولية"], ["Structure first, so changes are cheap.", "الهيكل أولًا، ليكون التعديل سهلًا."]],
+      [
+        ["Screen design", "تصميم الشاشات"],
+        ["All states, light and dark, desktop and mobile.", "كل الحالات، فاتح وداكن، كمبيوتر وموبايل."]
+      ],
+      [
+        ["Clickable prototype", "نموذج قابل للتجربة"],
+        ["Try it with real users before building.", "جرّبه مع مستخدمين حقيقيين قبل البناء."]
+      ],
+      [
+        ["Design system", "نظام التصميم"],
+        ["Colours, type and components your developers reuse.", "ألوان وخطوط ومكوّنات يعيد فريقك استخدامها."]
+      ],
+      [["Motion", "الحركة"], ["Animation that explains what changed, and stays calm.", "حركة توضّح ما تغيّر، وتبقى هادئة."]]
+    ],
+    "w": [
+      ["You have an idea and need to show it to partners or investors.", "لديك فكرة وتحتاج عرضها على شركاء أو مستثمرين."],
+      ["People get lost in your current product.", "يتوه الناس في منتجك الحالي."],
+      ["Your Arabic screens look like flipped English ones.", "شاشاتك العربية تبدو كإنجليزية معكوسة."]
+    ]
+  },
+  {
+    "s": "api",
+    "c": "#1a1816",
+    "sh": "chain",
+    "p": ["fawateer", "molnz", "souq-express"],
+    "n": ["APIs and integrations", "الـ API والربط"],
+    "d": ["Payments, maps, AI, tills and ERPs, connected to what you already have.", "مدفوعات وخرائط وذكاء اصطناعي ونقاط بيع وERP، مربوطة بما لديك."],
+    "h": ["Make the systems you already pay for talk to each other.", "اجعل الأنظمة التي تدفع لها بالفعل تتحدث معًا."],
+    "g": [
+      [
+        ["Payments and wallets", "المدفوعات والمحافظ"],
+        ["Checkout, ledgers, holds and settlements that add up.", "دفع ودفاتر حسابات وحجز وتسويات مضبوطة."]
+      ],
+      [
+        ["POS and ERP links", "ربط نقاط البيع وERP"],
+        ["Invoices and stock that arrive by themselves.", "فواتير ومخزون تصل وحدها."]
+      ],
+      [
+        ["Maps and routes", "الخرائط والمسارات"],
+        ["Search, pricing by distance and live tracking.", "بحث وتسعير بالمسافة وتتبع مباشر."]
+      ],
+      [["Messaging", "الرسائل"], ["One-time codes, push notifications and email.", "رموز لمرة واحدة وإشعارات وبريد."]],
+      [["AI features", "مزايا الذكاء الاصطناعي"], ["Connected where they save real time.", "تُربط حيث توفر وقتًا فعليًا."]],
+      [["Your own API", "API خاص بك"], ["Signed, documented and ready for your partners.", "موقّع وموثّق وجاهز لشركائك."]]
+    ],
+    "w": [
+      ["Your team copies data from one system to another.", "فريقك ينقل البيانات من نظام إلى آخر يدويًا."],
+      ["A partner asked for an API and you do not have one.", "طلب شريك API وليس لديك واحد."],
+      ["Payments and orders do not match at the end of the day.", "المدفوعات والطلبات لا تتطابق آخر اليوم."]
+    ]
+  },
+  {
+    "s": "cloud",
+    "c": "#1a1816",
+    "sh": "cloud",
+    "p": ["ledger-pro", "molnz", "visionway"],
+    "n": ["Cloud and support", "السحابة والدعم"],
+    "d": ["Deployment, monitoring and someone who answers after launch.", "النشر والمراقبة، ومن يردّ عليك بعد الإطلاق."],
+    "h": ["Your product stays up, and there is someone who knows it.", "منتجك يبقى يعمل، وهناك من يعرفه جيدًا."],
+    "g": [
+      [
+        ["Deployment", "النشر"],
+        ["Servers, domains and releases without downtime surprises.", "خوادم ونطاقات وإصدارات دون مفاجآت."]
+      ],
+      [
+        ["CI/CD", "النشر التلقائي"],
+        ["Tested, repeatable releases instead of manual uploads.", "إصدارات مختبَرة ومتكررة بدل الرفع اليدوي."]
+      ],
+      [["Monitoring", "المراقبة"], ["We know when something slows down.", "نعرف حين يبطؤ شيء."]],
+      [
+        ["Performance", "الأداء"],
+        ["Queues and caching so it stays fast as accounts grow.", "طوابير وتخزين مؤقت ليبقى سريعًا مع النمو."]
+      ],
+      [
+        ["Fixes and updates", "الإصلاح والتحديث"],
+        ["Libraries, stores and systems kept current.", "مكتبات ومتاجر وأنظمة محدّثة دائمًا."]
+      ],
+      [
+        ["New features", "مزايا جديدة"],
+        ["The product keeps growing after the first release.", "يستمر المنتج في النمو بعد أول إصدار."]
+      ]
+    ],
+    "w": [
+      ["The developer who built it is gone.", "المبرمج الذي بناه لم يعد موجودًا."],
+      ["Every release breaks something.", "كل إصدار يكسر شيئًا."],
+      ["It was fast with ten users and is slow with a thousand.", "كان سريعًا بعشرة مستخدمين وصار بطيئًا بألف."]
+    ]
+  }
+]

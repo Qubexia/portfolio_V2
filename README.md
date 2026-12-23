@@ -1,31 +1,46 @@
 # BLACKCODE — Portfolio
 
-Studio website for **BLACKCODE**, in an ink-on-paper style: a brush-painted enso, dry-brush section edges, and a sheet of ink that slides between the home page and each case study.
+Studio website for **BLACKCODE**, in English and Arabic: ink on paper, with a brush-painted enso whose stroke flows from section to section and from page to page.
 
 The site is a [Next.js](https://nextjs.org) app (App Router).
 
 ## Pages
 
-- `/` — home: hero, services, work (six plates, then an index), method, team, stack, testimonials, contact.
-- `/work/[slug]` — case study: brief, features, screens, results, client quote, next project.
+- `/` — home: hero, services, featured work, where to start, how we work, questions, and the project request.
+- `/projects` — every project.
+- `/work/[slug]` — one project.
+- `/services/[slug]` — one service.
+
+The language switch keeps the same address. A first visit opens in the browser's language.
 
 ## Repository layout
 
 | Folder | What | Deploys as |
 |---|---|---|
 | `/` | The website (Next.js) | Node server (`npm run build && npm start`) |
-| `backend/` | Content API (NestJS, Prisma, PostgreSQL), Swagger at `/docs` | Node server + PostgreSQL + a persistent `uploads/` folder |
-| `dashboard/` | Admin dashboard (React, Vite) | Static files from `dashboard/dist` |
+| `backend/` | API for the content and the inbox (NestJS, Prisma, PostgreSQL), Swagger at `/docs` | Node server + PostgreSQL + a persistent `uploads/` folder |
+| `dashboard/` | Arabic admin dashboard (plain JavaScript, Vite) | Static files from `dashboard/dist` |
 
 ## Editing content
 
-Content lives in the database and is edited in the dashboard: brand, contact, stats, founders, services, method, stack, testimonials, socials, and every project (draft or published, order, screenshots).
-After each save the API calls the website's `/api/revalidate`, so the next visit shows the change.
+The original content, in English and Arabic, is in [`lib/site/data`](lib/site/data) and in the templates. The dashboard never copies it: it keeps an **overlay**, only what was changed.
 
-[`lib/content.ts`](lib/content.ts) is the bundled fallback the site uses when `API_URL` is empty or the API cannot be reached, and [`backend/prisma/seed.json`](backend/prisma/seed.json) is the same content used to fill a new database.
-Headings and labels written in the page components stay in code.
+- Every text has a key, written in the templates as `data-k="t.top.1"`. The dashboard knows them from [`dashboard/src/base.json`](dashboard/src/base.json); a text added to the design needs its key in both places.
+- Besides texts, the overlay moves and hides sections, adds and hides projects and questions, replaces pictures, and sets colours, links, the search title and the assistant. [`lib/site/overlay.ts`](lib/site/overlay.ts) describes it and [`lib/site/data.ts`](lib/site/data.ts) applies it.
+- Changes are saved to a draft as you type. **Publish** makes the draft live, keeps a version to go back to, and asks the website to refresh.
+- The page beside the forms is the website itself (`/preview`) with the draft over it. The two talk with `postMessage`, each to the other's exact address.
 
-Shared visuals live in `lib/ink.js` (brush engine, thumbnails, transitions), `lib/home.js`, and `lib/case.js`.
+## Requests
+
+With `API_URL` set, the form and the assistant send requests to the dashboard's inbox, and the questions the assistant could not answer go to its page. They pass through the website's server (`/api/lead`, `/api/miss`), which adds the visitor's address so the API can limit each visitor. Without `API_URL` the form opens an email.
+
+The assistant answers from the site's content with its own rules. With `ANTHROPIC_API_KEY` it also answers free questions through Claude (`app/api/assistant`, model `claude-opus-5-6`), using only what the site says. It is limited to 8 questions a minute for a visitor and `ASSISTANT_DAILY` a day for each server process, it falls back to the rules on any failure, and the dashboard can switch it off. The model needs 30-day data retention on the Anthropic account.
+
+## Code
+
+- `lib/site/*.ts` — the markup of each page, used on the server for the first page and in the browser for the rest.
+- `lib/site/engine` — what runs in the browser: `ink.js` (WebGL brush), `pages.js` (moving between pages, language, request form), `nav.js`, `lang.js`, `bot.js` and `botink.js` (assistant), `preview.js` (the page inside the dashboard).
+- `app/site.css` — all styles. `public/img` — all images of the design.
 
 ## Running locally
 
@@ -50,9 +65,9 @@ cd backend
 cp .env.example .env        # fill DATABASE_URL, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, REVALIDATE_SECRET
 npm install
 npx prisma migrate deploy   # create the tables
-npm run db:seed             # current site content + the first admin (skips what exists)
+npm run db:seed             # the first admin, and the content of the old dashboard when there is some
 npm run build && npm start  # http://localhost:4000/api, Swagger on http://localhost:4000/docs
-npm run smoke               # optional: end-to-end check of every endpoint against the running API
+npm run smoke               # optional: end-to-end check of every endpoint against the running API. Not on a live database
 ```
 
 ```bash
@@ -62,11 +77,12 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-Then point the website at the API: copy `.env.example` to `.env.local` in the root and set `API_URL` and the same `REVALIDATE_SECRET` as the backend.
+Then point the website at the API: copy `.env.example` to `.env.local` in the root and set `API_URL`, the same `REVALIDATE_SECRET` as the backend, and `DASHBOARD_URL`. For Claude in the assistant: set `ANTHROPIC_API_KEY`.
 
 ## Deploying
 
-- **API**: run `npm ci && npm run build && npx prisma migrate deploy && npm start` behind nginx with HTTPS. Set `HOST=127.0.0.1`, `CORS_ORIGINS` to the dashboard and website origins, `SITE_URL` to the website. Keep `UPLOAD_DIR` on a disk that survives redeploys, and back it up with the database.
-- **Dashboard**: build with `VITE_API_URL` and `VITE_SITE_URL` set, then serve `dashboard/dist` as static files. Its routes are hash-based, so no rewrite rules are needed.
-- **Website**: set `API_URL` and `REVALIDATE_SECRET` before `npm run build`. Uploaded images are served through the website's own `/uploads`, so the API may be plain HTTP. If the API is down during a build or refresh, the site keeps its last good content (or the bundled fallback).
+**From the version before this one:** back up the database first. `npx prisma migrate deploy` moves the old content into one row and drops its tables, and `npm run db:seed` turns what had been edited there into an overlay and publishes it. Fields the design has no place for (founders, testimonials, stack, tagline) stay in that row, `old-content` in the table `Doc`. The old dashboard was English only, so an edited sentence keeps its original Arabic until you change it.
 
+- **API**: run `npm ci && npm run build && npx prisma migrate deploy && npm run db:seed && npm start` behind nginx with HTTPS: requests carry the contact details of visitors. Set `HOST=127.0.0.1`, `CORS_ORIGINS` to the dashboard and website origins, `SITE_URL` to the website. Keep `UPLOAD_DIR` on a disk that survives redeploys, and back it up with the database.
+- **Dashboard**: build with `VITE_API_URL` and `VITE_SITE_URL` set, then serve `dashboard/dist` as static files. Its routes are hash-based, so no rewrite rules are needed.
+- **Website**: set `API_URL`, `REVALIDATE_SECRET` and `DASHBOARD_URL` before `npm run build`, and build again after changing them or the Claude key. Uploaded images are served through the website's own `/uploads`. If the API is down during a refresh the pages stay as they are; during a build the site starts with the original content and picks the published one within an hour, or at the next publish. Behind a proxy, let it write the visitor's address at the end of `X-Forwarded-For`.

@@ -1,37 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
-import "./globals.css";
+import { Fraunces, Manrope, Tajawal } from "next/font/google";
 import "./site.css";
 
-const serif = Fraunces({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const sans = Manrope({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// No fallback metrics: the generated fallback fonts carry Arabic letters and would be used before Tajawal.
+const fraunces = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--fraunces", display: "swap", adjustFontFallback: false });
+const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--manrope", display: "swap", adjustFontFallback: false });
+const tajawal = Tajawal({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "700"], variable: "--tajawal", display: "swap", adjustFontFallback: false });
 
 export const metadata: Metadata = {
-  title: {
-    default: "BLACKCODE — Software studio",
-    template: "%s — BLACKCODE",
-  },
-  description: "BLACKCODE is a two-person software studio building web platforms, mobile apps and internal systems.",
+  title: { default: "BLACKCODE, a software agency", template: "%s" },
+  description: "A software agency in Cairo and Riyadh. We build the sites, apps and systems your business runs on, from the first question to launch and after it.",
 };
 
 export const viewport: Viewport = {
@@ -39,19 +18,16 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const boot = `(function(){var h=document.documentElement,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,path=location.pathname,home=path==="/"||path==="";h.classList.add("js");try{if(sessionStorage.getItem("bc-veil"))h.classList.add("veil-in");else if(home&&!rm&&!sessionStorage.getItem("bc-seen"))h.classList.add("preload")}catch(e){}setTimeout(function(){h.classList.remove("veil-in")},2500);setTimeout(function(){h.classList.add("booted")},4000)})();`;
+/* The page opens in the visitor's language, or the one they chose before. Arabic stays hidden until its text is in place. */
+const boot = `(function(){var l;try{l=localStorage.getItem("bc-lang")}catch(e){}if(l!=="ar"&&l!=="en")l=/^ar\\b/i.test(navigator.language||"")?"ar":"en";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";if(l==="ar"){h.classList.add("sw");setTimeout(function(){h.classList.remove("sw")},4000)}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" dir="ltr" className={`${fraunces.variable} ${manrope.variable} ${tajawal.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
-      <body>
-        <div id="boot" aria-hidden="true" />
-        <div id="inkveil" aria-hidden="true" />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
