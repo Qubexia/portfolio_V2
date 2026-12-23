@@ -1,17 +1,19 @@
-import { Body, Controller, Delete, Get, HttpCode, Injectable, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { Body, ConflictException, Controller, Delete, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { timingSafeEqual } from "crypto";
 import type { Request } from "express";
 import { AdminGuard } from "./auth";
-import { ConfDto, DraftDto, LeadDto, MissDto, NewLeadDto, PublishDto } from "./content.dto";
-import type { Lead, Prisma } from "./generated/prisma/client";
+import { ConfDto, DraftDto, LeadDto, MissDto, NewLeadDto, PublishDto, ReplyDto } from "./content.dto";
+import { type Lead, Prisma, type Reply } from "./generated/prisma/client";
+import { MailError, MailService } from "./mail.service";
 import { checkOverlay, type Overlay, publicView } from "./overlay";
 import { PrismaService } from "./prisma.service";
 import { RevalidateService } from "./revalidate.service";
 
 /** The dashboard counts time in milliseconds. */
-const lead = ({ at, ...l }: Lead) => ({ ...l, at: at.getTime() });
+const lead = ({ at, sent, ...l }: Lead & { sent: Reply[] }) => ({ ...l, at: at.getTime(), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
+const withSent = { sent: { orderBy: { at: "asc" } } } satisfies Prisma.LeadInclude;
 const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Newest questions kept for the dashboard. */
 const MISSES = 40;
@@ -66,7 +68,7 @@ export class PublicController {
 @UseGuards(AdminGuard)
 @Controller()
 export class DashboardController {
-  constructor(private db: PrismaService, private site: RevalidateService) {}
+  constructor(private db: PrismaService, private site: RevalidateService, private mail: MailService) {}
 
   /** Everything the dashboard needs to open, in one call. Versions come without their content. */
   @Get("state")
@@ -77,13 +79,13 @@ export class DashboardController {
       this.inbox(),
     ]);
     const doc = (key: string) => docs.find((d) => d.key === key)?.data ?? null;
-    return { draft: doc("draft") ?? doc("live"), live: doc("live"), conf: doc("conf"), versions: versions.map((v) => ({ ...v, at: v.at.getTime() })), ...inbox };
+    return { draft: doc("draft") ?? doc("live"), live: doc("live"), conf: doc("conf"), versions: versions.map((v) => ({ ...v, at: v.at.getTime() })), mail: this.mail.on, ...inbox };
   }
 
   /** Messages, and the questions the assistant could not answer. The dashboard asks for it again and again. */
   @Get("inbox")
   async inbox() {
-    const [leads, misses] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" } }), this.db.miss.findMany({ orderBy: { at: "desc" } })]);
+    const [leads, misses] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" }, include: withSent }), this.db.miss.findMany({ orderBy: { at: "desc" } })]);
     return { leads: leads.map(lead), misses: misses.map((m) => m.q) };
   }
 
@@ -124,8 +126,36 @@ export class DashboardController {
   /** Adds a message or saves changes to it. */
   @Put("leads/:id")
   async saveLead(@Param("id") id: string, @Body() body: LeadDto) {
-    const { talk, notes, at, ...l } = body, data = { ...l, at: new Date(at), talk: json(talk ?? []), notes: json(notes ?? []) };
-    return lead(await this.db.lead.upsert({ where: { id }, create: { id, ...data }, update: data }));
+    const { talk, notes, at, sent: _, ...l } = body, data = { ...l, at: new Date(at), talk: json(talk ?? []), notes: json(notes ?? []) };
+    return lead(await this.db.lead.upsert({ where: { id }, create: { id, ...data }, update: data, include: withSent }));
+  }
+
+  /** Emails a reply to whoever sent the request, and keeps it. Fails with why: off, address, auth, connect, refused or unsure. Limited to 20 a minute. */
+  @Post("leads/:id/reply")
+  @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async reply(@Param("id") id: string, @Body() body: ReplyDto) {
+    const to = await this.db.lead.findUniqueOrThrow({ where: { id } }), text = body.text.trim(), address = to.to.trim();
+    // The key goes in before sending, so a second click finds it.
+    try {
+      await this.db.reply.create({ data: { id: body.key, leadId: id, to: address, text } });
+    } catch (e) {
+      if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+      const was = await this.db.reply.findUnique({ where: { id: body.key } });
+      if (was?.ok && was.leadId === id) return lead(await this.db.lead.findUniqueOrThrow({ where: { id }, include: withSent }));
+      throw new ConflictException("This reply is being sent, or it is not sure that it arrived");
+    }
+    try {
+      await this.mail.send({ to: address, text, subject: to.lang === "en" ? "Your request to BLACKCODE" : "طلبك من BLACKCODE" });
+    } catch (e) {
+      const why = e instanceof MailError ? e.why : "unsure";
+      if (why !== "unsure") await this.db.reply.delete({ where: { id: body.key } });
+      throw new HttpException({ message: "The reply was not sent", why }, why === "address" && !(e as MailError).tried ? 400 : why === "off" ? 503 : 502);
+    }
+    await this.db.reply.update({ where: { id: body.key }, data: { ok: true, at: new Date() } });
+    await this.db.lead.updateMany({ where: { id, st: "new" }, data: { st: "doing" } });
+    return lead(await this.db.lead.update({ where: { id }, data: { reply: "" }, include: withSent }));
   }
 
   @Delete("leads/:id")

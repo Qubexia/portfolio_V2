@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, Matches, MaxLength, Min, ValidateBy, ValidateNested } from "class-validator";
+import { Allow, ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, ValidateBy, ValidateNested } from "class-validator";
 import type { Overlay } from "./overlay";
 
 export class DraftDto {
@@ -63,6 +63,14 @@ export class LeadDto {
   @IsOptional() @IsString() @MaxLength(8000) reply?: string;
   /** Milliseconds. */
   @IsNumber() at: number;
+  /** The replies sent, as the API gave them. Ignored: only sending adds to them. */
+  @Allow() sent?: unknown;
+}
+
+export class ReplyDto {
+  /** Made once for each reply. The same key never sends twice. */
+  @IsUUID() key: string;
+  @IsString() @Matches(/\S/) @MaxLength(8000) text: string;
 }
 
 export class MissDto {

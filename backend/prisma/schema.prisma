@@ -55,9 +55,26 @@ model Lead {
   /// Follow-up day, YYYY-MM-DD
   due    String   @default("")
   who    String   @default("")
+  /// What is being written, not sent yet.
   reply  String   @default("")
+  sent   Reply[]
 
   @@index([at])
+}
+
+/// A reply sent from the dashboard by email.
+model Reply {
+  /// Made by the dashboard for each reply, so the same click never sends twice.
+  id     String   @id
+  lead   Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  leadId String
+  at     DateTime @default(now())
+  to     String
+  text   String
+  /// The mail server took it. False while sending, and stays false when the connection was lost at the end: it may have arrived.
+  ok     Boolean  @default(false)
+
+  @@index([leadId])
 }
 
 /// A question the assistant could not answer.
