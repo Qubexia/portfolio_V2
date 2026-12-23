@@ -8,7 +8,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "test:import": "tsx test/from-old.ts",
-    "smoke": "node test/smoke.mjs"
+    "smoke": "node test/smoke.mjs",
+    "test:mail": "node test/mail.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.3",
@@ -22,6 +23,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.10",
+    "nodemailer": "^11.1.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },

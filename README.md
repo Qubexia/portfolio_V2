@@ -34,6 +34,8 @@ The original content, in English and Arabic, is in [`lib/site/data`](lib/site/da
 
 With `API_URL` set, the form and the assistant send requests to the dashboard's inbox, and the questions the assistant could not answer go to its page. They pass through the website's server (`/api/lead`, `/api/miss`), which adds the visitor's address so the API can limit each visitor. Without `API_URL` the form opens an email.
 
+Replies written in the inbox go out by email from the studio's own mailbox (`SMTP_*` in `backend/.env`), with a copy to it, and each one stays under its request. A reply counts as sent only when the mail server takes it. When the connection drops at the very end it is marked as unsure, and nothing is sent twice by itself. The client's answer goes to the mailbox, not to the dashboard. Without `SMTP_HOST` the button opens the mail app, and phone numbers always open WhatsApp.
+
 The assistant answers from the site's content with its own rules. With `ANTHROPIC_API_KEY` it also answers free questions through Claude (`app/api/assistant`, model `claude-opus-5-6`), using only what the site says. It is limited to 8 questions a minute for a visitor and `ASSISTANT_DAILY` a day for each server process, it falls back to the rules on any failure, and the dashboard can switch it off. The model needs 30-day data retention on the Anthropic account.
 
 ## Code
@@ -68,6 +70,7 @@ npx prisma migrate deploy   # create the tables
 npm run db:seed             # the first admin, and the content of the old dashboard when there is some
 npm run build && npm start  # http://localhost:4000/api, Swagger on http://localhost:4000/docs
 npm run smoke               # optional: end-to-end check of every endpoint against the running API. Not on a live database
+npm run test:mail           # optional: sending replies, against a fake mail server. How to run it is at the top of the file
 ```
 
 ```bash
