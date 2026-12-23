@@ -147,7 +147,7 @@ export class DashboardController {
       throw new ConflictException("This reply is being sent, or it is not sure that it arrived");
     }
     try {
-      await this.mail.send({ to: address, text, subject: to.lang === "en" ? "Your request to BLACKCODE" : "طلبك من BLACKCODE" });
+      await this.mail.send({ to: address, text });
     } catch (e) {
       const why = e instanceof MailError ? e.why : "unsure";
       if (why !== "unsure") await this.db.reply.delete({ where: { id: body.key } });
