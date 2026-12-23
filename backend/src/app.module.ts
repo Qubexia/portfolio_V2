@@ -4,6 +4,7 @@ import { ThrottlerModule } from "@nestjs/throttler";
 import { AdminGuard, AuthController } from "./auth";
 import { DashboardController, PublicController } from "./content.controller";
 import { MailService } from "./mail.service";
+import { MailboxService } from "./mailbox.service";
 import { PrismaService } from "./prisma.service";
 import { RevalidateService } from "./revalidate.service";
 import { UploadsController } from "./uploads.controller";
@@ -15,6 +16,6 @@ import { UploadsController } from "./uploads.controller";
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
   ],
   controllers: [AuthController, PublicController, DashboardController, UploadsController],
-  providers: [PrismaService, RevalidateService, MailService, AdminGuard],
+  providers: [PrismaService, RevalidateService, MailService, MailboxService, AdminGuard],
 })
 export class AppModule {}

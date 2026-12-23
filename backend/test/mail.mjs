@@ -91,7 +91,7 @@ try {
   // The letter speaks the language of the reply, not the one the client saw the site in
   const subject = (m) => m.raw.match(/^Subject: (.*(?:\r\n[ \t].*)*)/m)[1].replace(/\?=\s+=\?/g, "?==?").replace(/=\?UTF-8\?([BQ])\?(.*?)\?=/gi, (_, e, t) => (e.toUpperCase() === "B" ? Buffer.from(t, "base64") : Buffer.from(t.replace(/_/g, " ").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), "latin1")).toString());
   assert.ok(decode(got.at(-1).raw)[1].includes('<html lang="en" dir="ltr">')); assert.equal(subject(got.at(-1)), "Your request to BLACKCODE");
-  await reply(b, "أهلًا سارة"); assert.ok(decode(got.at(-1).raw)[1].includes('<html lang="ar" dir="rtl">')); assert.equal(subject(got.at(-1)), "طلبك من BLACKCODE");
+  await reply(b, "أهلًا سارة"); assert.ok(decode(got.at(-1).raw)[1].includes('<html lang="ar" dir="rtl">')); assert.equal(subject(got.at(-1)), "Re: Your request to BLACKCODE", "the same conversation keeps its subject");
 
   // Cut after the message was handed over: it may have arrived, so it is neither "sent" nor "not sent"
   const c = await add(), k4 = randomUUID(); mode = "drop"; const d = await reply(c, "ربما", k4); mode = "";
@@ -102,7 +102,7 @@ try {
   // Addresses: one, and a real one. A visitor writes this field
   n = got.length;
   for (const to of ["01001234567", "a@example.com, b@example.com", "a@example.com\r\nBcc: b@example.com", "x <a@example.com>", "a@"]) { const x = await reply(await add({ to }), "hi"); assert.deepEqual([x.status, x.body.why], [400, "address"], to) }
-  assert.equal((await reply(await add({ to: " mona@example.com " }), "hi")).status, 200, "spaces around are fine"); n++;
+  assert.equal((await reply(await add({ to: " Mona@Example.COM ", lang: "en" }), "أهلًا منى")).status, 200, "spaces around and capital letters are fine"); n++; assert.equal(subject(got.at(-1)), "طلبك من BLACKCODE");
   for (const t of ["   ", "x".repeat(8001)]) assert.equal((await reply(a, t)).status, 400);
   assert.equal(got.length, n);
 

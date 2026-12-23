@@ -8,9 +8,12 @@ const WORDS = {
   en: { subject: "Your request to BLACKCODE", team: "The BLACKCODE team", answer: "To answer us, just reply to this email.", line: "We build the sites, apps and systems your business runs on.", place: "Cairo, Riyadh and remote" },
 };
 
+const arabic = (text: string) => /[\u0590-\u08ff]/.test(text.match(/\p{L}/u)?.[0] ?? "");
+export const subjectFor = (text: string) => WORDS[arabic(text) ? "ar" : "en"].subject;
+
 /** The first letter of the reply decides the language of everything around it, whatever language the client saw the site in. */
 export function letter(text: string, mail: string, site = "") {
-  const ar = /[\u0590-\u08ff]/.test(text.match(/\p{L}/u)?.[0] ?? ""), w = WORDS[ar ? "ar" : "en"], dir = ar ? "rtl" : "ltr", start = ar ? "right" : "left";
+  const ar = arabic(text), w = WORDS[ar ? "ar" : "en"], dir = ar ? "rtl" : "ltr", start = ar ? "right" : "left";
   site = site.replace(/\/$/, ""); const host = site && new URL(site).host;
   const p = text.split(/\r?\n[ \t]*\r?\n\s*/).map((x) => `<p style="margin:0 0 18px">${esc(x).replace(/\r?\n/g, "<br>")}</p>`).join("");
   const td = `dir="${dir}" align="${start}"`, link = (href: string, t: string, c: string) => `<a href="${esc(href)}" style="color:${c};text-decoration:none"><bdi dir="ltr">${esc(t)}</bdi></a>`;
@@ -32,5 +35,5 @@ export function letter(text: string, mail: string, site = "") {
 <div style="font-size:16px;line-height:1.7;color:${PAPER}">${w.line}</div>
 <div style="padding-top:12px;font-size:14px;line-height:1.9;color:#b9b0a1">${w.place}<br>${site ? link(site, host, "#ff8f78") + `<span style="padding:0 10px;color:#6f675c">|</span>` : ""}${link("mailto:" + mail, mail, PAPER)}</div>
 </td></tr></table></td></tr></table></body></html>`;
-  return { subject: w.subject, text: `${text}\n\n${w.team}\n${mail}${site ? "\n" + site : ""}\n`, html };
+  return { text: `${text}\n\n${w.team}\n${mail}${site ? "\n" + site : ""}\n`, html };
 }
