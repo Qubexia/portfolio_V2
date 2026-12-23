@@ -90,7 +90,7 @@ export function letters(d: SiteData) {
     return `<li data-p="${i}"${i ? " inert" : ""}><figure dir="${arabic ? "rtl" : "ltr"}" lang="${arabic ? "ar" : "en"}"><blockquote class="${size}"${size > "b" ? ' tabindex="0"' : ""}>${htm(r.text)}</blockquote><figcaption><div><b dir="auto">${esc(r.name)}</b>${about && `<span>${about}</span>`}<small>${from}</small></div><div class="stamp${where[0].length > 9 ? " lg" : ""}" aria-hidden="true">${el("em", "", where)}${el("strong", "", [month("en-GB"), month("ar-EG")])}<em>${y}</em></div></figcaption></figure></li>`;
   };
   const arrow = (to: number, label: Pair) => `<button type="button" data-to="${to}" aria-label="${label[0]}" data-ar-label="${label[1]}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12.500C12 11 24 12.600 36 11.600M27 3.500C30 7 33 10 37 11.600 33 13.500 30 16.500 28 20.500"/></svg></button>`;
-  const pick = n > 1 ? `<div class="turn"><ul>${L.map((r, i) => `<li><button type="button" data-i="${i}"${i ? "" : ' aria-current="true"'}><bdi>${esc(r.name)}</bdi></button></li>`).join("")}</ul><div class="arrows">${arrow(-1, ["Previous letter", "الرسالة السابقة"])}<span dir="ltr"><b>1</b> / ${n}</span>${arrow(1, ["Next letter", "الرسالة التالية"])}</div></div>` : "";
+  const pick = n > 1 ? `<div class="turn"><ul${n > 6 ? ' class="two"' : ""}>${L.map((r, i) => `<li><button type="button" data-i="${i}"${i ? "" : ' aria-current="true"'}><bdi>${esc(r.name)}</bdi></button></li>`).join("")}</ul><div class="arrows">${arrow(-1, ["Previous letter", "الرسالة السابقة"])}<span dir="ltr"><b>1</b> / ${n}</span>${arrow(1, ["Next letter", "الرسالة التالية"])}</div></div>` : "";
   return { pick, pile: `<ol class="pile${n > 1 ? "" : " one"}">${L.map(sheet).join("")}</ol>` };
 }
 
