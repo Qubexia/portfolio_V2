@@ -85,7 +85,8 @@ const MONTHS: Pair[] = [["Jan", "يناير"], ["Feb", "فبراير"], ["Mar", 
 /** What clients said: a pile of letters, each in the language it was written in, signed, and stamped with where it comes from and when.
     The first lies on top; engine/letters.js brings the others up. */
 export function letters(d: SiteData) {
-  const L = d.o.reviews ?? [], n = L.length;
+  /* newest first, and the ones of a few words after the others */
+  const all = d.o.reviews ?? [], few = (r: Review) => r.text.length < 40, L = [...all.filter((r) => !few(r)), ...all.filter(few)], n = L.length;
   const sheet = (r: Review, i: number) => {
     const month = MONTHS[new Date(r.at).getUTCMonth()], y = String(new Date(r.at).getUTCFullYear()), arabic = /[\u0590-\u08ff]/.test(r.text), open = r.src !== "form" && isHttps(r.url), host = open ? new URL(r.url).hostname.replace(/^www\./, "") : "";
     const where: Pair = r.src === "mostaql" ? ["Mostaql", "مستقل"] : host ? [esc(host), esc(host)] : ["Direct", "مباشرة"], about = [r.role, r.work].filter(Boolean).map((t) => `<bdi>${esc(t)}</bdi>`).join('<i aria-hidden="true">/</i>'), size = r.text.length < 130 ? "a" : r.text.length < 300 ? "b" : r.text.length < 620 ? "c" : "d";
@@ -93,7 +94,7 @@ export function letters(d: SiteData) {
     return `<li data-p="${i}"${i ? " inert" : ""}><figure dir="${arabic ? "rtl" : "ltr"}" lang="${arabic ? "ar" : "en"}"><blockquote class="${size}"${size > "b" ? ' tabindex="0"' : ""}>${htm(r.text)}</blockquote><figcaption><div><b dir="auto">${esc(r.name)}</b>${about && `<span>${about}</span>`}<small>${from}</small></div><div class="stamp${where[0].length > 9 ? " lg" : ""}" aria-hidden="true">${el("em", "", where)}${el("strong", "", month)}<em>${y}</em></div></figcaption></figure></li>`;
   };
   const arrow = (to: number, label: Pair) => `<button type="button" data-to="${to}" aria-label="${label[0]}" data-ar-label="${label[1]}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12.500C12 11 24 12.600 36 11.600M27 3.500C30 7 33 10 37 11.600 33 13.500 30 16.500 28 20.500"/></svg></button>`;
-  const pick = n > 1 ? `<div class="turn"><ul${n > 6 ? ' class="two"' : ""}>${L.map((r, i) => `<li><button type="button" data-i="${i}"${i ? "" : ' aria-current="true"'}><bdi>${esc(r.name)}</bdi></button></li>`).join("")}</ul><div class="arrows">${arrow(-1, ["Previous letter", "الرسالة السابقة"])}<span dir="ltr"><b>1</b> / ${n}</span>${arrow(1, ["Next letter", "الرسالة التالية"])}</div></div>` : "";
+  const pick = n > 1 ? `<div class="turn"><ul${n > 12 ? ' class="many"' : n > 6 ? ' class="two"' : ""}>${L.map((r, i) => `<li><button type="button" data-i="${i}"${i ? "" : ' aria-current="true"'}><bdi>${esc(r.name)}</bdi>${n > 12 && r.work ? ` <small><bdi>${esc(r.work)}</bdi></small>` : ""}</button></li>`).join("")}</ul><div class="arrows">${arrow(-1, ["Previous letter", "الرسالة السابقة"])}<span dir="ltr"><b>1</b> / ${n}</span>${arrow(1, ["Next letter", "الرسالة التالية"])}</div></div>` : "";
   return { pick, pile: `<ol class="pile${n > 1 ? "" : " one"}">${L.map(sheet).join("")}</ol>` };
 }
 
