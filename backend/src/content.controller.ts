@@ -1,11 +1,11 @@
-import { Body, ConflictException, Controller, Delete, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { timingSafeEqual } from "crypto";
 import type { Request } from "express";
 import { AdminGuard } from "./auth";
-import { ConfDto, DraftDto, LeadDto, MissDto, NewLeadDto, PublishDto, ReplyDto, SeenDto } from "./content.dto";
-import { type Answer, type Lead, Prisma, type Reply } from "./generated/prisma/client";
+import { ConfDto, CopiedReviewDto, DraftDto, LeadDto, MissDto, NewLeadDto, NewReviewDto, PublishDto, ReplyDto, ReviewStateDto, SeenDto } from "./content.dto";
+import { type Answer, type Lead, Prisma, type Reply, type Review } from "./generated/prisma/client";
 import { subjectFor } from "./letter";
 import { MailError, MailService } from "./mail.service";
 import { MailboxService } from "./mailbox.service";
@@ -16,9 +16,14 @@ import { RevalidateService } from "./revalidate.service";
 /** The dashboard counts time in milliseconds. */
 const lead = ({ at, sent, got, ...l }: Lead & { sent: Reply[]; got: Answer[] }) => ({ ...l, at: at.getTime(), got: got.map((a) => ({ id: a.id, at: a.at.getTime(), from: a.from, t: a.text, files: a.files, seen: a.seen })), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
 const withSent = { sent: { orderBy: { at: "asc" } }, got: { orderBy: { at: "asc" } } } satisfies Prisma.LeadInclude;
+const review = ({ at, ...r }: Review) => ({ ...r, at: at.getTime() });
 const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Newest questions kept for the dashboard. */
 const MISSES = 40;
+/** The most reviews the website shows, newest first. */
+const REVIEWS = 12;
+/** Reviews waiting for the team. Past this the form is closed, so nobody can fill the database with it. */
+const WAITING = 300;
 
 /** Visitors reach the API through the website, so they all come from one address.
     The website passes the visitor's own address, and proves it is the website with the shared secret. */
@@ -36,10 +41,25 @@ export class VisitorGuard extends ThrottlerGuard {
 export class PublicController {
   constructor(private db: PrismaService) {}
 
-  /** What the dashboard published. An empty object means the original content. */
+  /** What the dashboard published, and the approved reviews. An empty object means the original content. */
   @Get("content")
   async content() {
-    return publicView(((await this.db.doc.findUnique({ where: { key: "live" } }))?.data ?? {}) as Overlay);
+    const [live, reviews] = await Promise.all([
+      this.db.doc.findUnique({ where: { key: "live" } }),
+      // Named one by one: how to reach the client is not public.
+      this.db.review.findMany({ where: { st: "on" }, orderBy: { at: "desc" }, take: REVIEWS, select: { id: true, at: true, name: true, role: true, work: true, text: true, src: true, url: true } }),
+    ]);
+    return { ...publicView((live?.data ?? {}) as Overlay), ...(reviews.length && { reviews: reviews.map((r) => ({ ...r, at: r.at.getTime() })) }) };
+  }
+
+  /** What a client says about us. It waits for the team, and is not on the website before that. Limited to 10 a minute per visitor. */
+  @Post("reviews")
+  @UseGuards(VisitorGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async review(@Body() { agree: _, ...r }: NewReviewDto) {
+    if ((await this.db.review.count({ where: { st: "new" } })) >= WAITING) throw new HttpException("Too many reviews are waiting", 503);
+    await this.db.review.create({ data: { ...r, src: "form" } });
+    return { ok: true };
   }
 
   /** A request from the form or the assistant. Limited to 10 a minute per visitor. */
@@ -87,8 +107,8 @@ export class DashboardController {
   /** Messages, and the questions the assistant could not answer. The dashboard asks for it again and again. */
   @Get("inbox")
   async inbox() {
-    const [leads, misses] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" }, include: withSent }), this.db.miss.findMany({ orderBy: { at: "desc" } })]);
-    return { leads: leads.map(lead), mailbox: this.box.state, misses: misses.map((m) => m.q) };
+    const [leads, misses, reviews] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" }, include: withSent }), this.db.miss.findMany({ orderBy: { at: "desc" } }), this.db.review.findMany({ orderBy: { at: "desc" } })]);
+    return { leads: leads.map(lead), mailbox: this.box.state, misses: misses.map((m) => m.q), reviews: reviews.map(review) };
   }
 
   /** Saves the draft. The website does not change. */
@@ -174,6 +194,32 @@ export class DashboardController {
   @Delete("leads/:id")
   async removeLead(@Param("id") id: string) {
     await this.db.lead.delete({ where: { id } });
+    return { ok: true };
+  }
+
+  /** Puts a review on the website, or takes it off. */
+  @Put("reviews/:id/state")
+  async reviewState(@Param("id") id: string, @Body() { st }: ReviewStateDto) {
+    const r = await this.db.review.update({ where: { id }, data: { st } });
+    this.site.ping();
+    return review(r);
+  }
+
+  /** Adds a review copied from another site, or corrects how it was copied. The words of the form are the client's: they are not changed here. */
+  @Put("reviews/:id")
+  async saveReview(@Param("id") id: string, @Body() { at, ...r }: CopiedReviewDto) {
+    if (r.src === "mostaql" && !/(^|\.)mostaql\.com$/.test(new URL(r.url).hostname)) throw new BadRequestException("The address is not on mostaql.com");
+    const was = await this.db.review.findUnique({ where: { id } }), data = { ...r, at: new Date(at) };
+    if (was?.src === "form") throw new ConflictException("The client wrote this one");
+    const x = await this.db.review.upsert({ where: { id }, create: { id, ...data }, update: data });
+    if (x.st === "on") this.site.ping();
+    return review(x);
+  }
+
+  @Delete("reviews/:id")
+  async removeReview(@Param("id") id: string) {
+    await this.db.review.delete({ where: { id } });
+    this.site.ping();
     return { ok: true };
   }
 

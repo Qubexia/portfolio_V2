@@ -76,8 +76,8 @@ const byOrder = <T,>(list: T[], id: (x: T) => string, order?: string[]) => {
 };
 
 /** Only what the templates still ask for. The rest is already in the projects and services, and what is switched off must not travel with the page. */
-function trim({ v = {}, hide = {}, order, add, bot, theme, link, seo }: Overlay): Overlay {
-  return { v: Object.fromEntries(Object.entries(v).filter(([k]) => /^[tdogq]\./.test(k) && !hide[k] && !hide[k.replace(/\.[01]$/, "")])), hide, order: { sec: order?.sec, q: order?.q }, add: { q: add?.q }, bot, theme, link, seo };
+function trim({ v = {}, hide = {}, order, add, bot, theme, link, seo, reviews }: Overlay): Overlay {
+  return { v: Object.fromEntries(Object.entries(v).filter(([k]) => /^[tdogq]\./.test(k) && !hide[k] && !hide[k.replace(/\.[01]$/, "")])), hide, order: { sec: order?.sec, q: order?.q }, add: { q: add?.q }, bot, theme, link, seo, reviews: hide["sec.reviews"] ? [] : reviews };
 }
 
 export function siteData(o: Overlay, { keep = false, inbox = false, ai = false } = {}): SiteData {

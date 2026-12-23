@@ -8,6 +8,9 @@ import type { Pair, SiteData } from "./types";
 /** A project added in the dashboard: a case whose features may still lack a picture. */
 export type AddedCase = { s: string; n: string; t: string; y: number; c: string; sh: string; d: string; did: string; on: string; tm: string; q: string; a: string; k: string; tg?: string; f: string[][]; r: string[][]; ar: { n: string; t: string; d: string; did: string; on: string; tm: string; q: string; a: string; k?: string; f: string[][]; r: string[][] } };
 
+/** What a client said about us, as the API gives it. Plain text. */
+export type Review = { id: string; at: number; name: string; role: string; work: string; text: string; src: string; url: string };
+
 export type Overlay = {
   v?: Record<string, unknown>;
   hide?: Record<string, unknown>;
@@ -19,6 +22,8 @@ export type Overlay = {
   img?: Record<string, string>;
   seo?: { title?: Pair; desc?: Pair };
   cards?: string[];
+  /** the approved ones. They are not part of what the dashboard publishes: the API adds them */
+  reviews?: Review[];
 };
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

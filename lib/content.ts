@@ -25,7 +25,7 @@ export const getSite = async () => siteData(await getOverlay(), { inbox: !!api()
 export const visitor = (req: Request) => req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 
 /** Passes a visitor's message to the API, which counts messages by the visitor's address. */
-export async function toInbox(path: "leads" | "misses", req: Request) {
+export async function toInbox(path: "leads" | "misses" | "reviews", req: Request) {
   if (!api()) return Response.json({ ok: false }, { status: 404 });
   const body = await req.text();
   if (body.length > 200_000) return Response.json({ ok: false }, { status: 413 });

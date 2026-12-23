@@ -49,6 +49,31 @@ assert.deepEqual((await status(200, "GET", "/state", null, T)).conf, { tpl: [["n
 await status(400, "PUT", "/conf", { tpl: ["x"] }, T);
 await status(200, "PUT", "/conf", conf, T);
 
+// What a client writes waits for the team: it is not public before that, and how to reach them never is
+const said = { name: "Smoke client", role: "Shop owner", work: "Store", text: "They <b>kept</b> their word.\nTwice.", contact: "client@example.com", agree: true };
+await status(201, "POST", "/reviews", said);
+for (const [name, bad] of Object.entries({ "no consent": { agree: false }, "consent left out": { agree: undefined }, "no words": { text: "short" }, "no name": { name: "  " }, "its own approval": { st: "on" }, "a source of its own": { src: "mostaql" } })) assert.equal((await call("POST", "/reviews", { ...said, ...bad })).status, 400, name + " refused");
+const fromForm = (await status(200, "GET", "/inbox", null, T)).reviews.find((r) => r.contact === said.contact);
+assert.deepEqual([fromForm.st, fromForm.src, fromForm.text], ["new", "form", said.text]);
+assert.deepEqual(await status(200, "GET", "/content"), open, "a review waits for approval");
+await status(401, "PUT", `/reviews/${fromForm.id}/state`, { st: "on" });
+await status(400, "PUT", `/reviews/${fromForm.id}/state`, { st: "new" }, T);
+await status(200, "PUT", `/reviews/${fromForm.id}/state`, { st: "on" }, T);
+const shown = (await status(200, "GET", "/content")).reviews.find((r) => r.id === fromForm.id);
+assert.deepEqual(Object.keys(shown).sort(), ["at", "id", "name", "role", "src", "text", "url", "work"], "nothing private is public");
+assert.equal(shown.text, said.text);
+// A copied one needs its address. The client's own words are not changed here
+const copied = { name: "Smoke copy", role: "", work: "App", text: "عمل ممتاز", src: "mostaql", url: "https://mostaql.com/u/smoke/reviews", at: Date.UTC(2024, 4, 3) }, cid = "smoke-review";
+await status(401, "PUT", "/reviews/" + cid, copied);
+for (const url of ["", "http://mostaql.com/x", "javascript:alert(1)", "https://evil.example/mostaql.com", "https://mostaql.com.evil.example/", 'https://mostaql.com/"onclick="x']) assert.equal((await call("PUT", "/reviews/" + cid, { ...copied, url }, T)).status, 400, url + " refused");
+assert.deepEqual([(await status(200, "PUT", "/reviews/" + cid, copied, T)).st, (await status(200, "GET", "/content")).reviews.length], ["new", (open.reviews?.length ?? 0) + 1]);
+assert.equal((await status(200, "PUT", "/reviews/" + cid, { ...copied, text: "عمل ممتاز!" }, T)).text, "عمل ممتاز!");
+await status(409, "PUT", "/reviews/" + fromForm.id, copied, T);
+await status(200, "PUT", `/reviews/${fromForm.id}/state`, { st: "off" }, T);
+assert.deepEqual(await status(200, "GET", "/content"), open, "a hidden review leaves the website");
+for (const r of [fromForm.id, cid]) await status(200, "DELETE", "/reviews/" + r, null, T);
+await status(404, "DELETE", "/reviews/" + cid, null, T);
+
 // A visitor's request reaches the inbox
 const lead = { name: "Smoke", to: "smoke@example.com", what: ["web", "shop"], stage: "idea", when: "soon", note: "note", lang: "en", src: "chat", talk: [{ r: "user", t: "hi" }, { r: "bot", t: "hello" }] };
 await status(201, "POST", "/leads", lead);

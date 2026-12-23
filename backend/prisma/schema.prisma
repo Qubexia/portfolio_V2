@@ -101,6 +101,28 @@ model Answer {
   @@index([leadId])
 }
 
+/// What a client said about us. The website shows only what the team approved.
+model Review {
+  id      String   @id @default(cuid())
+  at      DateTime @default(now())
+  name    String
+  /// Job or company
+  role    String   @default("")
+  /// The project we did for them
+  work    String   @default("")
+  /// As the client wrote it. What comes from the form cannot be changed in the dashboard.
+  text    String
+  /// form (the client wrote it on /review), mostaql, or other. The last two are copied by the team, with the address of the original.
+  src     String
+  url     String   @default("")
+  /// Email or phone, to make sure it is them. Never leaves the dashboard.
+  contact String   @default("")
+  /// new, on (on the website), off
+  st      String   @default("new")
+
+  @@index([st, at])
+}
+
 /// A question the assistant could not answer.
 model Miss {
   q  String   @id
