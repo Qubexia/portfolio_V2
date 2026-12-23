@@ -21,7 +21,7 @@ const json = (x: unknown) => x as Prisma.InputJsonValue;
 /** Newest questions kept for the dashboard. */
 const MISSES = 40;
 /** The most reviews the website shows, newest first. */
-const REVIEWS = 12;
+const REVIEWS = 60;
 /** Reviews waiting for the team. Past this the form is closed, so nobody can fill the database with it. */
 const WAITING = 300;
 
