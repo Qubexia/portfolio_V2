@@ -8,8 +8,6 @@ import type { Case, Pair, Service, SiteData } from "./types";
 
 const EMAIL = "info@black-code.tech", LINKEDIN = "https://www.linkedin.com/company/blackcodeeg", FACEBOOK = "https://www.facebook.com/people/BlackCode/61597933320623/";
 export const CARDS = ["molnz", "visionway", "evo", "darzah"];
-/** Keys of the archive's own short descriptions. */
-const SHORT: Record<string, string> = { fawateer: "t.archive.14", darzah: "t.archive.15", asema: "t.archive.16" };
 
 const line = (s: unknown) => esc(s).replace(/\s*\n\s*/g, " ");
 /** Long texts keep their line breaks; names and facts are one line. */
@@ -85,8 +83,8 @@ export function siteData(o: Overlay, { keep = false, inbox = false, ai = false }
   const all = [...(structuredClone(cases) as unknown as Case[]), ...(o.add?.p ?? []).map(fresh)], S = structuredClone(services) as unknown as Service[];
   const words: SiteData["words"] = {
     case: {
-      en: ["All work", "What we did", "Runs on", "Built in", "The problem", "The solution", "", "In numbers", "Built with", "Next project", "main screen", "Previous project"],
-      ar: ["كل الأعمال", "ما أنجزناه", "يعمل على", "مدة البناء", "المشكلة", "الحل", "", "بالأرقام", "مبني بـ", "المشروع التالي", "الشاشة الرئيسية", "المشروع السابق"],
+      en: ["All projects", "What we did", "Runs on", "Built in", "The problem", "The solution", "", "In numbers", "Built with", "Next project", "main screen", "Previous project"],
+      ar: ["كل المشاريع", "ما أنجزناه", "يعمل على", "مدة البناء", "المشكلة", "الحل", "", "بالأرقام", "مبني بـ", "المشروع التالي", "الشاشة الرئيسية", "المشروع السابق"],
     },
     serv: {
       en: ["Ask for this service", "What you get", "You need this when", "We have done it before", "More services", "All services"],
@@ -110,8 +108,6 @@ export function siteData(o: Overlay, { keep = false, inbox = false, ai = false }
     c.fk = shown(c.f, `p.${c.s}.f`); c.rk = shown(c.r, `p.${c.s}.r`);
     c.ar.f = c.fk.map((i) => c.ar.f[i] ?? [c.f[i][0], c.f[i][1]]); c.f = c.fk.map((i) => c.f[i]);
     c.ar.r = c.rk.map((i) => c.ar.r[i] ?? c.r[i]); c.r = c.rk.map((i) => c.r[i]);
-    const short = v[SHORT[c.s]];
-    if (isPair(short)) c.ds = both(short, true);
   }
   const list = byOrder(all.filter((c) => !hide["p." + c.s]), (c) => c.s, o.order?.p), has = (s: string) => list.some((c) => c.s === s);
   for (const s of S) {

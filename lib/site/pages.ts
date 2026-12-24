@@ -1,51 +1,54 @@
-/* The page of one project and the page of one service, written in the language being read. Used on the server and in the browser. */
+/* The page of one project and the page of one service. Used on the server and in the browser. */
+import { demo, GROUND } from "./home";
 import { dress } from "./overlay";
-import { ask, askSlim, img, isWide, lens, off } from "./parts";
-import type { Case, Service, SiteData } from "./types";
+import { about, browser, el, footer, invite, isWide, kinds, m, name, off, phone, pic, pictures, projectCard, ruler, ticks, time, tones, two, type, work } from "./parts";
+import type { Case, Pair, Service, SiteData } from "./types";
 
-type Local = Case & { sep: string };
-/** The project in one language: Arabic text over the shared data, pictures and colours. */
-export const local = (c: Case, ar: boolean): Local => (ar ? { ...c, ...c.ar, k: c.ar.k || c.k, f: c.ar.f.map((x, i) => [...x, c.f[i]?.[2] ?? ""]), sep: "، " } : { ...c, sep: ", " });
+/** The project in one language, for the assistant and the page titles. */
+export const local = (c: Case, ar: boolean): Case => (ar ? { ...c, ...c.ar, k: c.ar.k || c.k, f: c.ar.f.map((x, i) => [...x, c.f[i]?.[2] ?? ""]) } : c);
 
-const list = (s: string, ar: boolean) => { const a = s.split(", "); return ar ? a.join(" و") : a.length < 2 ? s : a.slice(0, -1).join(", ") + " and " + a[a.length - 1] };
-/** Every picture of the project once: the main screen first, then the ones the features talk about. */
-const pictures = (c: Local) => [...new Set([...(c.v ? c.v.slice(0, 2) : []), ...c.f.map((x) => x[2])] as string[])].filter(Boolean);
-const fig = (d: SiteData, f: string, alt: string, cl: string, i: number) => `<figure class="pr ${cl} ${isWide(f) ? "l" : "t"}" data-f="${f}" style="--i:${i}"><img src="${img(d, f)}" alt="${alt}">${lens(d, f)}</figure>`;
+/** A paragraph that lights up phrase by phrase over the slice s to e of its scene. */
+const lit = (pair: Pair, s: number, e: number) => two(pair.map((t) => { const w = t.match(/[^،,.:]+[،,.:]*\s*/g) ?? [t], z = (e - s) / w.length; return w.map((x, i) => `<span ${m("lit", s + i * z, s + (i + 1.3) * z)}>${x}</span>`).join("") }) as Pair);
+/** Long names are set smaller: the style sheet needs their length in both languages. */
+const long = (t: Pair) => `--le:${t[0].length};--la:${t[1].length}`;
 
-export function caseHtml(d: SiteData, project: Case, ar: boolean) {
-  const D = d.cases, n = D.length, at = D.indexOf(project), w = d.words.case[ar ? "ar" : "en"], c = local(project, ar), nx = local(D[(at + 1) % n], ar), pv = local(D[(at + n - 1) % n], ar);
-  const k = (f: string) => ` data-k="p.${c.s}.${f}"`, word = (i: number) => ` data-k="w.case.${i}"`, F = (i: number) => project.fk?.[i] ?? i, R = (i: number) => project.rk?.[i] ?? i;
-  return dress(d, `
-<section class="ex" data-at="open"><div class="stg"><div class="spot" id="k1"></div><div class="spot" id="k2"></div>
-    <div class="fan">${pictures(c).map((f, i) => fig(d, f, i ? "" : c.n + " " + w[10], "", i)).join("")}</div>
-    <div class="dabs">${[w[4], w[5], ...c.f.map((x) => x[0]), w[7]].map((x, i) => `<button style="--c:${i ? c.c : "#1a1816"}" data-go="${i}" aria-label="${x}"><i></i></button>`).join("")}</div></div>
-  <div class="tale"><div class="in op">
-    <div class="hd"><div><a class="back" href="/projects" data-back${word(0)}>${w[0]}</a><h1 tabindex="-1"${k("n")} style="--n:${c.n.length}">${c.n}</h1></div><div><p class="ty"${k("t")}>${c.t}${c.sep}${c.y}</p><p class="d"${k("d")}>${c.d}</p></div></div>
-    <dl class="facts"><div><dt${word(1)}>${w[1]}</dt><dd${k("did")}>${c.did}</dd></div><div><dt${word(2)}>${w[2]}</dt><dd${k("on")}>${c.on}</dd></div><div><dt${word(3)}>${w[3]}</dt><dd${k("tm")}>${c.tm}</dd></div></dl></div>
-  <div class="in chs">
-    <article class="ch" data-st="mess"><div class="slt k"></div><h2${word(4)}>${w[4]}</h2><p class="bg"${k("q")}>${c.q}</p></article>
-    <article class="ch" data-st="tidy"><div class="slt k"></div><h2${word(5)}>${w[5]}</h2><p class="bg"${k("a")}>${c.a}</p></article>
-    ${c.f.map(([t, x, f], i) => `<article class="ch" data-st="${f || "rest"}"><div class="slt${f ? (isWide(f) ? " wd" : "") : " k"}">${f ? fig(d, f, t + c.sep + c.n, "inl", 0) : ""}</div><h2${k(`f.${F(i)}.0`)}>${t}</h2><p class="sm"${k(`f.${F(i)}.1`)}>${x}</p></article>`).join("")}
-    <article class="ch sum" data-st="wall"><ul>${c.r.map(([a, b], i) => `<li><b${k(`r.${R(i)}.0`)}>${a}</b><span${k(`r.${R(i)}.1`)}>${b}</span></li>`).join("")}</ul><p class="tools"${k("k")}><span>${w[8]}</span> ${list(c.k, ar)}.</p></article>
-  </div></div></section>
-<section class="on2"><div class="in">${([[pv, 11], [nx, 9]] as [Local, number][]).map(([p, l]) => `<a class="nb2" href="/work/${p.s}" data-s="${p.s}" style="--c:${p.c}"><div class="spot"></div><small${word(l)}>${w[l]}</small><h2>${p.n}</h2><p class="ty">${p.t}${p.sep}${p.y}</p></a>`).join("")}</div></section>${askSlim(d)}`);
+/** Three things to show for a project: pictures first, then features in words when there are not enough. */
+type Shot = string | number;
+const shots = (c: Case): Shot[] => [...pictures(c).slice(0, 3), ...c.f.map((_, i) => i).filter((i) => !c.f[i][2]), ...c.f.map((_, i) => i)].slice(0, 3);
+const kind = (n: Shot | undefined) => (typeof n === "number" ? "txc" : n && isWide(n) ? "wide" : "");
+const words = (c: Case, i: number) => `<div class="tcd"><b>${two([c.f[i][0], c.ar.f[i][0]])}</b><p>${two([c.f[i][1], c.ar.f[i][1]])}</p></div>`;
+/** The one in the middle is a phone, a browser window, or a card with a feature. */
+const centre = (d: SiteData, c: Case, attrs: string) => { const n = shots(c)[0]; return n === undefined ? "" : typeof n === "number" ? words(c, n) : isWide(n) ? browser(pic(d, n, 1080, attrs)) : phone(pic(d, n, 420, attrs)) };
+const flank = (d: SiteData, c: Case, i: number, attrs = "") => { const n = shots(c)[i]; return n === undefined ? "" : typeof n === "number" ? words(c, n) : pic(d, n, isWide(n) ? 750 : 420, attrs) };
+
+export function caseHtml(d: SiteData, c: Case) {
+  const D = d.cases, N = D[(D.indexOf(c) + 1) % D.length], { en, ar } = d.words.case, word = (i: number): Pair => [en[i], ar[i]], w = (i: number) => `w.case.${i}`, k = (f: string) => `p.${c.s}.${f}`;
+  const F = c.f.length, feature = (i: number) => c.fk?.[i] ?? i, result = (i: number) => c.rk?.[i] ?? i, bg = tones(c), next = tones(N), S = shots(c), Z = shots(N);
+  const fact = (i: number, key: string, t: Pair) => `<div class="r">${el("span", w(i), word(i))}${el("b", k(key), t)}</div>`;
+  /* the features stand on each other like sheets; each one steps back while the next slides over it */
+  const R = Math.max(1, F * 86 + 24 - 100), at = (v: number) => (v / R) * 100;
+  /* features without a picture take turns between a dark sheet and a light one */
+  const light = (j: number) => { let n = 0; while (j - n >= 0 && !c.f[j - n][2]) n++; return n % 2 === 0 };
+  const sheet = ([t, x, f]: [string, string, string], j: number) => `<article class="fc${f ? "" : light(j) ? " big lite" : " big"}"><div ${m(j < F - 1 ? "under" : "none", at(86 * j - 4), at(86 * j + 76), "fi", `--bgc:${f ? (j % 2 ? "#fff" : bg.soft) : light(j) ? bg.soft : bg.deep}`)}><div class="fx1">${el("h3", k(`f.${feature(j)}.0`), [t, c.ar.f[j][0]])}${el("p", k(`f.${feature(j)}.1`), [x, c.ar.f[j][1]], 'class="lead"')}</div>${f ? `<div class="fp ${kind(f)}"><div ${m("peek", at(86 * j - 74), at(86 * j - 6))}>${isWide(f) ? browser(pic(d, f, 1080)) : phone(pic(d, f, 420))}</div></div>` : ""}</div></article>`;
+  return dress(d, `<div class="cz" style="--c:${bg.soft};--kk:${bg.deep}"><section class="sc ch"><div class="pin"><div ${m("show", 15, 90, "ck")}></div>
+<div ${m("leave", 0, 48, "ht")}>${el("a", w(0), word(0), 'class="back" href="/projects" data-back')}${el("p", k("t"), type(c), 'class="kd"')}${el("h1", k("n"), name(c), `tabindex="-1" style="${long(name(c))}"`)}${el("p", k("d"), about(c), 'class="cdsc"')}</div>
+<div class="cf ${kind(S[0])}" aria-hidden="true"><div ${m("csA", 0, 100, `cs ${kind(S[1])}`)}>${flank(d, c, 1)}</div><div ${m("csB", 0, 100, `cs ${kind(S[2])}`)}>${flank(d, c, 2)}</div><div ${m("cup", 0, 66, `cp ${kind(S[0])}`)}><div class="un">${centre(d, c, 'id="hero-shot" fetchpriority="high"')}</div></div></div></div></section>
+<section class="cfx"><div class="in">${el("h2", k("tm"), time(c), 'class="bigt l"')}<div class="bigr tm" style="--w:${Math.max(8, ticks(c))}">${ruler(ticks(c) || 1)}</div><div class="fx">${fact(1, "did", [c.did, c.ar.did])}${fact(2, "on", [c.on, c.ar.on])}${fact(8, "k", [c.k, c.ar.k || c.k])}</div></div></section>
+<section class="sc qs"><div class="pin"><div class="in qp">${el("h2", w(4), word(4))}<p data-k="${k("q")}">${lit([c.q, c.ar.q], 2, 42)}</p></div><div ${m("sheet", 46, 60, "sol")}><div class="in qp">${el("h2", w(5), word(5))}<p data-k="${k("a")}">${lit([c.a, c.ar.a], 60, 96)}</p></div></div></div></section>
+${F ? `<section class="sc stk"><div class="in">${c.f.map(sheet).join("")}</div></section>` : ""}
+${c.r.length ? `<section><div class="in rs">${c.r.map(([n, t], i) => `<div class="r"><b data-k="${k(`r.${result(i)}.0`)}"${/^\d+$/.test(n) ? ` data-to="${n}"` : ""}>${n}</b>${el("span", k(`r.${result(i)}.1`), [t, c.ar.r[i][1]])}</div>`).join("")}</div></section>` : ""}
+${N === c ? "" : `<a class="sc nx" href="${work(N)}"><div class="pin"><div ${m("open", 0, 100, "en bgp", `background:${next.soft}`)}></div><div class="ht">${el("span", w(9), word(9), m("nup", 15, 70, "en back"))}${el("p", `p.${N.s}.t`, type(N), m("nup", 25, 85, "en kd", `color:${next.deep}`))}${el("b", `p.${N.s}.n`, name(N), m("nup", 35, 100, "en nn", long(name(N))))}${el("p", `p.${N.s}.d`, about(N), m("nup", 0, 30, "cdsc"))}</div>
+<div class="cf ${kind(Z[0])}" aria-hidden="true"><div ${m("nsA", 30, 100, `cs ${kind(Z[1])}`)}>${flank(d, N, 1, 'loading="lazy"')}</div><div ${m("nsB", 30, 100, `cs ${kind(Z[2])}`)}>${flank(d, N, 2, 'loading="lazy"')}</div><div ${m("nrise", 4, 80, `cp ${kind(Z[0])}`)}>${centre(d, N, `data-shot="${N.s}" loading="lazy"`)}</div></div></div></a>`}</div>${footer(d)}`);
 }
 
-/* one service: the promise, what is handed over, when it is needed, and the work that proves it */
-/** The whole ink line in small: the six services in working order, with the open one in red. */
-function six(d: SiteData, open: Service, a: 0 | 1, label: string) {
-  const tile = (f: string, o: number) => `<i class="eg" style="--o:${o};background-image:url(/img/f-${f}.webp)"></i>`;
-  return `<nav class="six" aria-label="${label}"><ul>${["design", "web", "mobile", "systems", "api", "cloud"].map((id, i) => `<li${off(d, id)}><a href="/services/${id}"${id === open.s ? ' aria-current="page"' : ""}><span class="fg" aria-hidden="true">${i ? (i === 5 ? tile("e22", 1) + tile("e23", 2) : "") : tile("e10", -2) + tile("e11", -1)}<i class="bl" style="background-image:url(/img/f-${id}.webp)"></i><i class="rd" style="background-image:url(/img/f-${id}-r.webp)"></i></span><b>${d.services.find((x) => x.s === id)!.n[a]}</b></a></li>`).join("")}</ul></nav>`;
-}
+/** The projects chosen for the service, and others of its kind when they are fewer than three. */
+const proof = (d: SiteData, s: Service) => { const own = s.p.flatMap((id) => d.cases.filter((c) => c.s === id)).slice(0, 4); return [...own, ...d.cases.filter((c) => !own.includes(c) && kinds(c).split(" ").includes(s.s)).slice(0, Math.max(0, 3 - own.length))] };
 
-export function serviceHtml(d: SiteData, s: Service, ar: boolean) {
-  const a = ar ? 1 : 0, w = d.words.serv[ar ? "ar" : "en"], k = (f: string) => ` data-k="s.${s.s}.${f}"`, word = (i: number) => ` data-k="w.serv.${i}"`, proof = s.p.flatMap((id) => d.cases.filter((c) => c.s === id)).map((c) => local(c, ar));
-  return dress(d, `
-<section class="sv0"><div class="in"><div class="nm0"><a class="back" href="/#services" data-back${word(5)}>${w[5]}</a><h1 tabindex="-1"${k("n")}>${s.n[a]}</h1></div>
-<p class="pm"${k("h")}>${s.h[a]}</p><div class="spot" id="s1"></div><div class="do0"><p class="lead2"${k("d")}>${s.d[a]}</p><a class="btn" href="/#contact" data-what="${s.s}"${word(0)}>${w[0]}</a></div>
-${six(d, s, a, w[5])}</div></section>
-<section><div class="in"><h2${word(1)}>${w[1]}</h2><ul class="gets">${s.g.map(([t, x], i) => `<li><h3${k(`g.${s.gk?.[i] ?? i}.0`)}>${t[a]}</h3><p${k(`g.${s.gk?.[i] ?? i}.1`)}>${x[a]}</p></li>`).join("")}</ul></div></section>
-<section><div class="in signs"><h2${word(2)}>${w[2]}</h2><ul>${s.w.map((x, i) => `<li${k(`w.${s.wk?.[i] ?? i}`)}>${x[a]}</li>`).join("")}</ul></div></section>
-${proof.length ? `<section><div class="in"><h2${word(3)}>${w[3]}</h2><ul class="did3">${proof.map((c) => `<li><a href="/work/${c.s}"><b>${c.n}</b><span>${c.d}</span><em>${c.tm}</em></a></li>`).join("")}</ul></div></section>` : ""}
-<section><div class="in"><h2${word(4)}>${w[4]}</h2><p class="also">${d.services.filter((x) => x !== s).map((x) => `<a href="/services/${x.s}">${x.n[a]}</a>`).join("")}</p></div></section>${ask(d, "s2")}`);
+export function serviceHtml(d: SiteData, s: Service) {
+  const { en, ar } = d.words.serv, word = (i: number): Pair => [en[i], ar[i]], w = (i: number) => `w.serv.${i}`, k = (f: string) => `s.${s.s}.${f}`, done = proof(d, s), W = s.w.length;
+  return dress(d, `<section class="sv0" style="--c:${GROUND[s.s]}"><div class="in"><div class="sv1">${el("a", w(5), word(5), 'class="back" href="/#services" data-back')}${el("h1", k("n"), s.n, 'tabindex="-1"')}${el("p", k("h"), s.h, 'class="sv2"')}${el("p", k("d"), s.d, 'class="lead"')}${el("a", w(0), word(0), `class="btn" href="/#contact" data-what="${s.s}"`)}</div><div class="cd">${demo(d, s.s)}</div></div></section>
+<section class="svg1"><div class="in">${el("h2", w(1), word(1), 'class="l"')}<ul class="gets">${s.g.map(([t, x], i) => { const n = s.gk?.[i] ?? i; return `<li class="r" style="--i:${i % 3}">${el("h3", k(`g.${n}.0`), t)}${el("p", k(`g.${n}.1`), x)}</li>` }).join("")}</ul></div></section>
+${W ? `<section class="sc dark sgn" style="--rows:${W}"><div class="pin"><div class="m en bgp" style="--k:open;--s:0;--e:100"></div><div class="in">${el("h2", w(2), word(2))}<ul>${s.w.map((x, i) => el("li", k(`w.${s.wk?.[i] ?? i}`), x, m("lit", 4 + (i * 80) / W, 4 + ((i + 1) * 80) / W))).join("")}</ul></div></div></section>` : ""}
+${done.length ? `<section class="did3"><div class="in">${el("h2", w(3), word(3), 'class="l"')}<ul class="pg3" style="--n:${done.length}">${done.map((c) => projectCard(d, c)).join("")}</ul></div></section>` : ""}
+<section><div class="in">${el("h2", w(4), word(4), 'class="l"')}<ul class="also">${d.services.filter((x) => x !== s).map((x) => `<li${off(d, x.s)}>${el("a", `s.${x.s}.n`, x.n, `href="/services/${x.s}"`)}</li>`).join("")}</ul></div></section>${invite("t.askus.1", ["Have something like this in mind?", "لديك شيء مشابه في بالك؟"], `data-what="${s.s}"`)}${footer(d)}`);
 }

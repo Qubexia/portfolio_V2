@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The ink engine binds each page once. Strict Mode's double mount restarts the strokes.
+  // The engine owns the page after it starts, and starts once. Strict Mode would mount it twice.
   reactStrictMode: false,
   agentRules: false,
   // Each build reads the content anew instead of from the cache of the build before it (lib/content.ts).
   env: { BUILT_AT: String(Date.now()) },
+  // Pictures are served at the size they are shown (see src in lib/site/parts.ts), in the smallest format the browser reads.
+  images: { deviceSizes: [750, 1080], imageSizes: [420], qualities: [75], formats: ["image/webp"], minimumCacheTTL: 2678400 },
   // Uploaded images are served through the site: the API is plain HTTP on an IP, which an HTTPS page may not load from.
   async rewrites() {
     const api = process.env.API_URL?.replace(/\/$/, "");

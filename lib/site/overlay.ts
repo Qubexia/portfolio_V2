@@ -41,14 +41,29 @@ export const place = (h: string) => (h === "#projects" ? "/projects" : h.startsW
 const ATTRS = String.raw`(?:\s+[\w-]+(?:="[^"]*")?)`;
 const KEYED = new RegExp(String.raw`<([a-z][a-z0-9]*)(${ATTRS}*?)(\s+data-k="([a-z]\.[\w.-]+)")(${ATTRS}*\s*)>`, "g");
 
+const PAIRED = /<([a-z]\w*)([^<>]*?) data-ar="([^"]*)"([^<>]*)>/g;
+/** Puts both languages on the page: the text of every element that carries data-ar becomes two spans, and the style sheet shows the one being read.
+    So either language is there before any script runs, and switching is instant. Such an element holds text only (or <br> and <small>). */
+export function bilingual(html: string) {
+  let out = "", at = 0;
+  PAIRED.lastIndex = 0;
+  for (let m = PAIRED.exec(html); m; m = PAIRED.exec(html)) {
+    const [all, tag, before, ar, after] = m, start = m.index + all.length, end = html.indexOf(`</${tag}>`, start);
+    out += html.slice(at, m.index) + `<${tag}${before}${after}><span class="e">${html.slice(start, end)}</span><span class="a">${ar.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")}</span>`;
+    at = PAIRED.lastIndex = end;
+  }
+  return out + html.slice(at);
+}
+
 /** Puts the dashboard's texts, links and hidden parts into finished markup. The keys themselves stay only where the dashboard edits the page.
-    A keyed element holds text only (or <br> and <small>), so it ends at the first closing tag of its kind. */
+    A keyed element holds text only (or <br> and <small>), so it ends at the first closing tag of its kind.
+    One without data-ar has put its text in place itself (the promise in home.ts, which is cut into words). */
 export function dress(d: SiteData, html: string) {
   const { v = {}, hide = {}, link = {} } = d.o;
   let out = "", at = 0;
   KEYED.lastIndex = 0;
   for (let m = KEYED.exec(html); m; m = KEYED.exec(html)) {
-    const [all, tag, before, key, k, after] = m, end = m.index + all.length, to = link["to:" + k], text = "tdq".includes(k[0]) && isPair(v[k]) ? (v[k] as Pair) : null;
+    const [all, tag, before, key, k, after] = m, end = m.index + all.length, to = link["to:" + k], text = "tdq".includes(k[0]) && isPair(v[k]) && / data-ar="/.test(before + after) ? (v[k] as Pair) : null;
     let attrs = before + (d.keep ? key : "") + after;
     if (tag === "a" && to) { const href = isHttps(to) ? to : /^#[\w-]+$/.test(to) ? place(to) : ""; if (href) attrs = attrs.replace(/ href="[^"]*"/, () => ` href="${esc(href)}"`) }
     if (text) attrs = attrs.replace(/ data-ar="[^"]*"/, () => ` data-ar="${markup(htm(text[1]))}"`);
@@ -60,20 +75,19 @@ export function dress(d: SiteData, html: string) {
   out += html.slice(at);
   if (!d.keep) out = out.replace(/ data-n="[^"]*"/g, "");
 
-  /* links to a hidden section go with it */
+  /* links to a hidden section go with it. A section is named by its id, wherever it stands in the tag */
   for (const k in hide) {
     const id = /^sec\.([\w-]+)$/.exec(k)?.[1];
     if (!id) continue;
-    out = out.replace(`<section id="${id}">`, `<section id="${id}" hidden>`)
-      .replace(new RegExp(`<li>(?=<a href="/#${id}")`, "g"), "<li hidden>")
-      .replace(new RegExp(`(?<!<li hidden>)<a (?=(?:[\\w-]+="[^"]*"\\s+)*href="/#${id}")`, "g"), "<a hidden ");
+    out = out.replace(new RegExp(`<section(?=[^<>]* id="${id}")`), "<section hidden")
+      .replace(new RegExp(`<a (?=(?:[\\w-]+="[^"]*"\\s+)*href="/#${id}")`, "g"), "<a hidden ");
   }
   /* the choices of the request form */
   for (const k in v) {
     const [kind, name, value] = k.split("."), t = v[k];
     if (!isPair(t) || !/^\w+$/.test(name ?? "")) continue;
     if (kind === "o") out = out.replace(new RegExp(`(name="${name}" value="${value}") data-p="[^"]*" data-pa="[^"]*"`), (_, a) => `${a} data-p="${esc(t[0])}" data-pa="${esc(t[1])}"`);
-    if (kind === "g") out = out.replace(new RegExp(`(data-k="${name}"[^>]*><span class="gv") data-ph="[^"]*" data-pha="[^"]*">[^<]*<`), (_, a) => `${a} data-ph="${esc(t[0])}" data-pha="${esc(t[1])}">${esc(t[0])}<`);
+    if (kind === "g") out = out.replace(new RegExp(`(<u data-g="${name}") data-ph="[^"]*" data-pha="[^"]*"`), (_, a) => `${a} data-ph="${esc(t[0])}" data-pha="${esc(t[1])}"`);
   }
   for (const k in hide) {
     const m = /^o\.(\w+)\.(\w+)$/.exec(k);
