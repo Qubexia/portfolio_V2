@@ -509,3 +509,14 @@ html:lang(ar) .sent{font-weight:400;line-height:1.6}html:lang(ar) .gap{line-heig
 .arrows{display:flex;align-items:center;gap:8px;margin-inline-start:-10px}.arrows span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--dim)}.arrows b{font-weight:600;color:var(--ink)}.arrows button{width:56px;height:48px;display:grid;place-items:center}.arrows svg{width:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}[dir=ltr] .arrows button:first-child svg,[dir=rtl] .arrows button:last-child svg{scale:-1 1}@media(hover:hover){.arrows button:hover{color:var(--seal)}}
 .pile>.off{animation:off .75s var(--ease)}.pile>.up2{animation:off .75s var(--ease) reverse}.pile{--sd:1}[dir=rtl] .pile{--sd:-1}@keyframes off{0%{transform:none;z-index:9;opacity:1}48%{transform:translate(calc(var(--sd)*46%),-2%) rotate(calc(var(--sd)*7deg));z-index:9;opacity:1}49%{z-index:1}100%{transform:var(--tf);z-index:1;opacity:1}}
 @media(max-width:860px){.letters{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:30px}.pile{grid-column:1;grid-row:auto}.pile figure{min-height:400px;gap:32px}.turn ul{display:none}.arrows{justify-content:center;margin:0}.stamp{width:98px;height:98px;font-size:12.5px;outline-offset:-8px}.stamp strong{font-size:18px}.stamp em{max-width:70px}.stamp.lg em:first-child{font-size:9.5px}}
+
+/* ---- phones: pictures of the strokes, and nothing that has to be drawn again while the page moves (lib/site/engine/still.js) ---- */
+.still{position:absolute;z-index:-1;max-width:none;pointer-events:none;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .45s,clip-path 0s .45s}[dir=rtl] .still{clip-path:inset(0 0 0 100%)}
+.still.ok.seen.on:not(#_){opacity:1;clip-path:inset(0);transition:opacity .3s,clip-path 1.1s cubic-bezier(.5,.05,.2,1)}
+.names.rest ul{animation-play-state:paused}
+#bot img.flat{width:100%;height:100%;display:block}[dir=rtl] #bot img.flat{scale:-1 1}
+.lite #ink{background:url(/img/ink/leaves.webp) center/100% 100% no-repeat}
+.lite #bar::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fbf8f1f5}.lite #sheet{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f7f3eafa}
+.lite main{overflow-x:clip}.lite .tilt{will-change:auto;transform:none;transform-style:flat}.lite .scene.un :is(.tb,.fc){filter:none}
+.lite .names{-webkit-mask:none;mask:none}.lite :is(.on .s1,.on .s2){animation:none}
+@media(prefers-reduced-motion:reduce){.still{clip-path:none!important;transition:none!important}}
