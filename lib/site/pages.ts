@@ -20,7 +20,7 @@ export function caseHtml(d: SiteData, project: Case, ar: boolean) {
     <div class="fan">${pictures(c).map((f, i) => fig(d, f, i ? "" : c.n + " " + w[10], "", i)).join("")}</div>
     <div class="dabs">${[w[4], w[5], ...c.f.map((x) => x[0]), w[7]].map((x, i) => `<button style="--c:${i ? c.c : "#1a1816"}" data-go="${i}" aria-label="${x}"><i></i></button>`).join("")}</div></div>
   <div class="tale"><div class="in op">
-    <div class="hd"><div><a class="back" href="/projects" data-back${word(0)}>${w[0]}</a><h1 tabindex="-1"${k("n")}>${c.n}</h1></div><div><p class="ty"${k("t")}>${c.t}${c.sep}${c.y}</p><p class="d"${k("d")}>${c.d}</p></div></div>
+    <div class="hd"><div><a class="back" href="/projects" data-back${word(0)}>${w[0]}</a><h1 tabindex="-1"${k("n")} style="--n:${c.n.length}">${c.n}</h1></div><div><p class="ty"${k("t")}>${c.t}${c.sep}${c.y}</p><p class="d"${k("d")}>${c.d}</p></div></div>
     <dl class="facts"><div><dt${word(1)}>${w[1]}</dt><dd${k("did")}>${c.did}</dd></div><div><dt${word(2)}>${w[2]}</dt><dd${k("on")}>${c.on}</dd></div><div><dt${word(3)}>${w[3]}</dt><dd${k("tm")}>${c.tm}</dd></div></dl></div>
   <div class="in chs">
     <article class="ch" data-st="mess"><div class="slt k"></div><h2${word(4)}>${w[4]}</h2><p class="bg"${k("q")}>${c.q}</p></article>

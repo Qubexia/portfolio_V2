@@ -343,6 +343,9 @@ main{transition:opacity .5s}main.away{opacity:0;transition:opacity .3s}
 .nb2 h2{font-size:clamp(38px,5vw,76px);font-weight:300;letter-spacing:-.036em;line-height:1.05;margin:6px 0 10px;color:#8b8375;transition:color .5s}.nb2.at h2{color:var(--ink)}
 .nb2 .ty{margin:0;opacity:.7;transition:opacity .5s}.nb2.at .ty{opacity:1}
 html:lang(ar) .op h1{font-size:clamp(50px,min(8vw,14svh),122px);line-height:1.2}html:lang(ar) .ch .bg{line-height:1.8;font-weight:400}html:lang(ar) .ch.sum b{direction:ltr;text-align:right;font-weight:400;font-size:clamp(54px,5.8vw,92px)}html:lang(ar) .nb2 h2{line-height:1.25}
+/* the name stays on one line, clear of the pictures above it: the longer it is, the smaller */
+@media(min-width:861px){html:lang(ar) .op h1{font-size:min(clamp(50px,min(8vw,14svh),122px),min(84vw,1080px)/var(--n))}}
+@media(min-width:861px) and (max-height:760px){.op h1,html:lang(ar) .op h1{font-size:min(11.5svh,min(84vw,1080px)/var(--n))}}
 @media(max-width:860px){
 .stg{position:relative;height:100svh}.stg .dabs{display:none}#k1{inset:88px 0 auto;height:41svh}#k2{display:none}
 .op{min-height:0;padding-top:calc(51svh + 14px)}.op .hd{grid-template-columns:1fr;gap:12px}.op h1{font-size:clamp(46px,14.5vw,84px)}
