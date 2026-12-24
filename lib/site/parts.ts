@@ -88,12 +88,14 @@ export function projectCard(d: SiteData, c: Case, field?: string) {
 }
 
 /* ---- what clients said ---- */
-/** Each in the language it was written in, with where it comes from. Newest first, and the ones of a few words after the others. */
+/** Each in the language it was written in, with where it comes from, and stamped with the place and the month. Newest first, and the ones of a few words after the others. */
 export function reviews(d: SiteData) {
   const all = d.o.reviews ?? [], few = (r: { text: string }) => r.text.length < 40;
   return [...all.filter((r) => !few(r)), ...all.filter(few)].map((r) => {
-    const arabic = /[\u0590-\u08ff]/.test(r.text), n = r.text.length, open = r.src !== "form" && isHttps(r.url);
+    const arabic = /[\u0590-\u08ff]/.test(r.text), n = r.text.length, open = r.src !== "form" && isHttps(r.url), host = open ? new URL(r.url).hostname.replace(/^www\./, "") : "";
+    const month = (l: string) => new Date(r.at).toLocaleDateString(l, { month: "short", timeZone: "UTC" }), where: Pair = r.src === "mostaql" ? ["Mostaql", "مستقل"] : host ? [esc(host), esc(host)] : ["Direct", "مباشرة"];
+    const stamp = `<div class="stamp${where[0].length > 9 ? " lg" : ""}" aria-hidden="true">${el("em", "", where)}${el("strong", "", [month("en-GB"), month("ar-EG")])}<em>${new Date(r.at).getUTCFullYear()}</em></div>`;
     const from = open ? el("a", "", r.src === "mostaql" ? ["Read it on Mostaql", "اقرأه على مستقل"] : ["Read the original", "اقرأ الأصل"], `href="${esc(r.url)}" target="_blank" rel="noopener nofollow"`) : el("span", "", ["Written to us directly", "كتبه لنا مباشرة"]);
-    return `<li><blockquote dir="${arabic ? "rtl" : "ltr"}" lang="${arabic ? "ar" : "en"}"${n > 300 ? ' class="q2"' : n > 110 ? ' class="q1"' : ""}>${esc(r.text).replace(/\n/g, "<br>")}</blockquote><p><b dir="auto">${esc(r.name)}</b>${[r.role, r.work].filter(Boolean).map((t) => `<span dir="auto">${esc(t)}</span>`).join("")}${from}</p></li>`;
+    return `<li dir="${arabic ? "rtl" : "ltr"}"><blockquote lang="${arabic ? "ar" : "en"}"${n > 300 ? ' class="q2"' : n > 110 ? ' class="q1"' : n < 60 ? ' class="q0"' : ""}>${esc(r.text).replace(/\n/g, "<br>")}</blockquote><div class="by"><p><b dir="auto">${esc(r.name)}</b>${[r.role, r.work].filter(Boolean).map((t) => `<span dir="auto">${esc(t)}</span>`).join("")}${from}</p>${stamp}</div></li>`;
   });
 }
