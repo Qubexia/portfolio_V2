@@ -27,9 +27,8 @@ export default function ReviewForm() {
   const [lang, setLang] = useState<"en" | "ar">("en"), [state, setState] = useState<"" | "busy" | "done">(""), [error, setError] = useState<"" | "short" | "many" | "fail">("");
   const t = T[lang], done = useRef<HTMLHeadingElement>(null);
 
-  // The language was chosen before the page was drawn (app/layout.tsx), which also keeps Arabic hidden until it is in place.
+  // The language was chosen before the page was drawn (app/layout.tsx).
   useEffect(() => { setLang(document.documentElement.lang === "ar" ? "ar" : "en") }, []);
-  useEffect(() => { const h = document.documentElement; if (h.lang === lang) h.classList.remove("sw") }, [lang]);
   useEffect(() => { if (state === "done") { scrollTo(0, 0); done.current?.focus() } }, [state]);
   const turn = () => { const l = lang === "ar" ? "en" : "ar", h = document.documentElement; h.lang = l; h.dir = l === "ar" ? "rtl" : "ltr"; try { localStorage.setItem("bc-lang", l) } catch {} setLang(l) };
 
@@ -50,7 +49,7 @@ export default function ReviewForm() {
   const label = (text: string, opt = false) => <span>{text}{opt && <small> ({t.opt})</small>}</span>;
   return (
     <main className="rvp">
-      <header><a className="logo" href="/" aria-label={t.home}><i /><b>BLACKCODE</b></a><button className="lang" type="button" onClick={turn} aria-label={t.otherLabel} lang={lang === "ar" ? "en" : "ar"}>{t.other}</button></header>
+      <header><a className="logo" href="/" aria-label={t.home}><i /><b /></a><button className="lang" type="button" onClick={turn} aria-label={t.otherLabel} lang={lang === "ar" ? "en" : "ar"}>{t.other}</button></header>
       {state === "done" ? (
         <><h1 ref={done} tabIndex={-1} style={{ outline: 0 }}>{t.thanks}</h1><p>{t.after} <a className="u" href="mailto:info@black-code.tech">info@black-code.tech</a></p><p style={{ marginTop: 32 }}><a className="btn" href="/">{t.back}</a></p></>
       ) : (

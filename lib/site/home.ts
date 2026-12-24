@@ -1,81 +1,170 @@
-/* The agency page. English is the text, Arabic waits beside it in data-ar. */
-import { dress } from "./overlay";
-import { allProjects, folders, footer, letters, names, services, stats, timeline, timelineLead } from "./parts";
-import type { SiteData } from "./types";
+/* The agency page: a first scene that carries the chosen projects, then the sections in the order the dashboard keeps. */
+import { dress, htm, isPair } from "./overlay";
+import { about, browser, el, footer, isWide, label, m, name, off, phone, pic, pictures, reviews, ruler, ticks, time, tones, two, type, work } from "./parts";
+import type { Case, Pair, SiteData } from "./types";
 
 /** Question and answer, English then Arabic. Questions added in the dashboard come after them. */
 const QUESTIONS: [string, string, string, string][] = [
   ["How much does a project cost?", "It depends on the scope, so we do not publish one number for everyone. Send the request below and we reply with questions first, then a clear quote.", "كم يكلّف المشروع؟", "حسب نطاق العمل، لذلك لا ننشر رقمًا واحدًا للجميع. أرسل الطلب بالأسفل، نردّ بأسئلة أولًا ثم بعرض سعر واضح."],
   ["How long will it take?", "Our own projects ran from 5 weeks for a focused app to 8 months for a full mobility platform. The request form shows how long similar projects took.", "كم يستغرق؟", "مشاريعنا امتدت من 5 أسابيع لتطبيق محدد إلى 8 أشهر لمنصة تنقّل كاملة. نموذج الطلب يعرض لك كم أخذت مشاريع مشابهة."],
-  ["How do I follow the work?", "Weekly sprints with a live preview. You see the product as it is built, not at the end.", "كيف أتابع العمل؟", "سبرنتات أسبوعية بمعاينة مباشرة. ترى المنتج وهو يُبنى، لا في النهاية."],
+  ["How do I follow the work?", "Weekly sprints with a live preview. You see the product as it is built, not at the end.", "كيف أتابع العمل؟", "دورات عمل أسبوعية بمعاينة مباشرة. ترى المنتج وهو يُبنى، لا في النهاية."],
   ["Who will I be talking to?", "The two people who design and write your product. There is no account manager in between.", "مع من سأتحدث؟", "مع الشخصين اللذين يصمّمان منتجك ويكتبانه. لا يوجد وسيط بينكم."],
   ["Do you work in Arabic?", "Yes, with you and in the product. Most of our recent apps were designed right to left from the first screen.", "هل تعملون بالعربية؟", "نعم، معك وداخل المنتج. معظم تطبيقاتنا الأخيرة صُمّمت من اليمين لليسار من أول شاشة."],
   ["What happens after launch?", "We stay: monitoring, fixes and new features. You can also hand us a product someone else built.", "ماذا بعد الإطلاق؟", "نبقى معك: مراقبة وإصلاح ومزايا جديدة. ويمكنك تسليمنا منتجًا بناه غيرنا."],
 ];
 function questions(d: SiteData) {
   const { order, add, hide } = d.o, all = [...QUESTIONS.keys()].map(String).concat(add?.q ?? []), ids = [...new Set([...(order?.q ?? []).filter((i) => all.includes(i)), ...all])];
-  return ids.filter((i) => !hide?.["q." + i]).map((i) => { const [q, a, qAr, aAr] = QUESTIONS[+i] ?? ["", "", "", ""]; return `<details name="q"><summary data-k="q.${i}.0" data-ar="${qAr}">${q}</summary><p data-k="q.${i}.1" data-ar="${aAr}">${a}</p></details>` }).join("");
+  return ids.filter((i) => !hide?.["q." + i]).map((i) => { const [q, a, qAr, aAr] = QUESTIONS[+i] ?? ["", "", "", ""]; return `<details name="q">${el("summary", `q.${i}.0`, [q, qAr])}${el("p", `q.${i}.1`, [a, aAr])}</details>` }).join("");
 }
 
+/* ---- the first scene: screens fan out, gather into one phone, and the phone carries up to four projects ---- */
+const tall = (c: Case) => pictures(c).filter((f) => !isWide(f)), wide = (c: Case) => pictures(c).filter(isWide);
+/** What the phone shows for a project. The ones with phone screens come first, so the page opens on one. One with wide screens only shows them one above the other. */
+function screen(d: SiteData, c: Case, first: boolean) {
+  const [f] = tall(c), shot = `data-shot="${c.s}"${first ? ' fetchpriority="high"' : ' loading="lazy"'}`;
+  return f ? pic(d, f, 420, shot) : `<div class="stackd" style="background:${tones(c).deep}">${wide(c).slice(0, 3).map((f, i) => pic(d, f, 420, i ? 'loading="lazy"' : shot)).join("")}</div>`;
+}
+function scenes(d: SiteData) {
+  const chosen = d.cards.map((s) => d.cases.find((c) => c.s === s)!), C = [...chosen.filter((c) => tall(c).length), ...chosen.filter((c) => !tall(c).length)], N = C.length, total = 13 + 22 * N, u = (x: number) => (x / total) * 101, at = (i: number) => 13 + 22 * i;
+  const others = d.cases.filter((c) => !C.includes(c) && tall(c).length), lead = C[0] ?? others.shift();
+  /* the ones nearest the middle come first; the outer two are off a phone's screen */
+  const fan = others.slice(0, 6).map((c, i) => ({ f: tall(c)[0], n: (Math.floor(i / 2) + 1) * (i % 2 ? 1 : -1), z: Math.floor(i / 2) + 1 })).reverse();
+  const moves = (k: string, s: number, e: number, cls = "", style = "") => (N ? m(k, u(s), u(e), cls, style) : `class="${cls}" style="${style}"`);
+  const tint = C.map((c, i) => `<div ${m("show", u(at(i) - 4), u(at(i) + 3), "tint", `--c:${tones(c).soft}`)}></div>`).join("");
+  const flying = fan.map(({ f, n, z }) => `<div ${moves("gather", 0, 12, z > 2 ? "ap far" : "ap", `--n:${n};--m:${z}`)}><div class="un">${pic(d, f, 420, z > 2 ? 'loading="lazy"' : "")}</div></div>`).join("");
+  const sides = C.map((c, i) => {
+    const T = tall(c), W = wide(c), [a, b] = T.length ? [T[1] ?? W[0], T[2] && !W.length ? T[2] : W.find((f) => f !== (T[1] ?? W[0])) ?? T[2]] : W, last = i === N - 1, k = last ? "passL" : "pass", s = at(i) - 3;
+    const one = (f: string | undefined, cl: string, s: number, e: number) => (f ? `<div ${m(k, u(s), last ? 101 : u(e), `sd ${cl}${isWide(f) ? " wide" : ""}`)}>${pic(d, f, isWide(f) ? 750 : 420)}</div>` : "");
+    return one(a, "s1", s, s + 28) + one(b, "s2", s + 4, s + 31);
+  }).join("");
+  const screens = C.map((c, i) => {
+    const inner = i < N - 1 ? `<div ${m("lift", u(at(i + 1) - 4), u(at(i + 1) + 4), "lf")}>${screen(d, c, !i)}</div>` : `<div class="lf">${screen(d, c, !i)}</div>`;
+    return `<div ${i ? m("slideup", u(at(i) - 4), u(at(i) + 4), "scr") : 'class="scr"'}>${inner}</div>`;
+  }).join("");
+  const words = C.map((c, i) => `<div ${m(i === N - 1 ? "stay" : "txt", u(at(i)), i === N - 1 ? 101 : u(at(i) + 21), "pt", `--k2:${tones(c).deep}`)}>${el("p", `p.${c.s}.t`, type(c), 'class="kd"')}${el("h2", `p.${c.s}.n`, name(c))}${el("p", `p.${c.s}.d`, about(c), 'class="ds"')}<div class="tm">${ruler(ticks(c))}${el("b", `p.${c.s}.tm`, time(c))}</div>${el("a", "t.works.6", ["See the project", "شاهد المشروع"], `class="btn" href="${work(c)}"`)}</div>`).join("");
+  return `<section class="sc" id="top" style="--len:${(N ? total / 101 : 0).toFixed(3)}">${N ? '<span class="anc" id="works"></span>' : ""}<div class="pin">${tint}
+<div ${moves("leave", 0, 9, "hx")}>${el("h1", "t.top.1", ["We build the sites, apps and systems your business runs on.", "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك."])}${el("p", "t.top.2", ["A software agency in Cairo and Riyadh. We take your idea from the first question to launch, and stay after it.", "وكالة برمجيات في القاهرة والرياض. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده."], 'class="lead"')}<div class="act">${el("a", "t.top.3", ["Start a project", "ابدأ مشروعك"], 'class="btn" href="/#contact"')}${el("a", "t.top.4", ["See the work", "شاهد أعمالنا"], `class="u" href="${N ? "/#works" : "/projects"}"`)}</div></div>
+<div class="fan" aria-hidden="true">${flying}${sides}${lead ? `<div ${moves("settle", 0, 13, "dv")}><div class="un">${phone(screens || screen(d, lead, true))}</div></div>` : ""}</div>
+<div class="pts">${words}</div>${N ? `<div ${m("fill", u(13), 100, "pg")} aria-hidden="true"></div>` : ""}</div></section>`;
+}
+
+/* ---- the six services at work ---- */
+/** A plan of the screen `vision1`, traced over it. It is drawn first, then the screen covers it. */
+const PLAN = [[30, 86, 56, 56, 28], [424, 92, 48, 44, 10], [190, 176, 288, 36, 10], [270, 226, 208, 20, 8], [28, 276, 220, 470, 26], [262, 276, 220, 470, 26], [50, 400, 176, 130, 14], [284, 400, 176, 130, 14], [50, 664, 176, 56, 14], [284, 664, 176, 56, 14], [28, 770, 454, 118, 22], [28, 914, 130, 26, 8], [350, 914, 132, 26, 8], [40, 1002, 60, 60, 14], [150, 1002, 60, 60, 14], [262, 1002, 60, 60, 14], [372, 1002, 96, 60, 14]];
+const DRAWN = "vision1";
+const plan = () => `<svg class="wire" viewBox="0 0 508 1102" preserveAspectRatio="none">${PLAN.map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`).join("")}</svg>`;
+const note = (t: Pair) => `<p>${two(t)}</p>`;
+/** What plays beside a service, on the home page and on its own page. Its screens come from the projects shown. */
+export function demo(d: SiteData, id: string) {
+  const tagged = (kind: RegExp) => d.cases.filter((c) => kind.test(c.tg ?? "") || c.v), wides = tagged(/web/).flatMap((c) => wide(c).slice(0, 1)), phones = d.cases.flatMap((c) => tall(c).slice(0, 1)), w = (n: number) => wides[n % (wides.length || 1)], shown = (f: string | undefined, W: 420 | 750) => (f ? pic(d, f, W) : "");
+  const D: Record<string, () => string> = {
+    web: () => `<div class="d1">${browser(shown(w(0), 750))}${browser(shown(w(1), 750))}</div>`,
+    mobile: () => `<div class="d2"><div class="mp">${shown(phones[0], 420)}</div>${note(["Booking confirmed", "تم تأكيد الحجز"])}${note(["Payment received", "وصل الدفع"])}${note(["New message", "رسالة جديدة"])}</div>`,
+    systems: () => `<div class="d3">${browser(shown(w(2), 750))}${note(["Leave request approved", "تمت الموافقة على الإجازة"])}${note(["Attendance recorded", "تم تسجيل الحضور"])}</div>`,
+    design: () => `<div class="d4"><div class="mp">${shown(DRAWN, 420)}<div class="wv"><div>${plan()}</div></div></div></div>`,
+    api: () => `<div class="d5"><b>API</b>${([["Payments", "الدفع"], ["Maps", "الخرائط"], ["ERP", "ERP"], ["Tills", "نقاط البيع"], ["Alerts", "الإشعارات"], ["AI", "الذكاء الاصطناعي"]] as Pair[]).map((t, i) => `<span style="--r:${30 + i * 60}deg"><i></i><em>${two(t)}</em></span>`).join("")}</div>`,
+    cloud: () => `<div class="d6">${([["Build", "البناء"], ["Test", "الاختبار"], ["Release", "النشر"], ["Watch", "المراقبة"]] as Pair[]).map((t, i) => `<p style="--n:${i}"><b>${two(t)}</b><i></i><u></u></p>`).join("")}</div>`,
+  };
+  return `<div class="dm" aria-hidden="true">${D[id]()}</div>`;
+}
+export const GROUND: Record<string, string> = { web: "#F3DAD4", mobile: "#F6E7C9", systems: "#CFE3DA", design: "#DDD6EF", api: "#D2DFEB", cloud: "#E3E6DD" };
+const services = (d: SiteData) => Object.keys(GROUND).map((id) => {
+  const s = d.services.find((x) => x.s === id)!, first = s.g.slice(0, 3), all = (i: 0 | 1) => first.map(([t]) => t[i]).join(i ? "، " : ", ");
+  return `<article class="cd" style="--c:${GROUND[id]}"${off(d, id)}>${demo(d, id)}<div class="cx">${`<h3>${el("a", `s.${id}.n`, s.n, `href="/services/${id}"`)}</h3>`}${el("p", `s.${id}.d`, s.d)}<p class="gs">${two([all(0), all(1)])}</p>${el("span", "t.services.3", ["All the details", "كل التفاصيل"], 'class="u" aria-hidden="true"')}</div></article>`;
+}).join("");
+
+/* ---- the skyline: a column is a project, a block in it is a week ---- */
+const [SO, SO_AR] = [" so far", " حتى الآن"];
+const part = (t: string) => { const s = [SO, SO_AR].find((x) => t.endsWith(x)); return s ? `${t.slice(0, -s.length)}<small>${s.trim()}</small>` : t };
+function skyline(d: SiteData) {
+  const L = d.cases.filter(ticks).sort((a, b) => ticks(a) - ticks(b)), n = d.cases.length;
+  const column = (c: Case) => { const f = pictures(c)[0], { soft, mid } = tones(c), t = time(c); return `<li style="--n:${ticks(c)};--c:${mid}" data-g="${soft}"${f ? ` data-v="${f}"${isWide(f) ? " data-w" : ""}` : ""}><a href="${work(c)}"><span class="sr"><span class="n0">${two(name(c))}</span> <span class="t0">${two(type(c))}</span> <span class="tm0">${two([part(t[0]), part(t[1])])}</span></span></a>${f ? "" : `<span class="d0" hidden>${two(about(c))}</span>`}</li>` };
+  return `<section class="sc" id="proof" style="--mx:${Math.max(32, ...L.map(ticks))}"><div class="pin"><div class="sbg"></div><div class="sbg"></div><div class="in sg">${el("h2", "t.proof.1", ["Every project, and how long it took", "كل مشاريعنا، وكم استغرق كل منها"])}<p class="lead"><b class="num" data-to="${n}">${n}</b> ${el("span", "t.proof.2", ["projects, shortest first. One block is one week.", `${n > 2 && n < 11 ? "مشاريع" : "مشروعًا"}، من الأقصر إلى الأطول. كل مكعّب أسبوع.`])}</p><div aria-hidden="true"><p class="stm"></p><p class="snm"></p></div><div class="sac">${el("a", "t.works.6", ["See the project", "شاهد المشروع"], 'class="btn" id="sgo" href="/projects"')}${el("a", "t.proof.11", [`All ${n} projects`, `كل المشاريع الـ ${n}`], 'class="u" href="/projects"')}</div></div><div id="pv" aria-hidden="true"></div><canvas class="skc" aria-hidden="true"></canvas><ol class="sky" id="ix" style="--cols:${L.length}">${L.map(column).join("")}</ol></div></section>`;
+}
+
+const WHY: [Pair, Pair][] = [
+  [["The person who answers writes the code", "من يردّ عليك هو من يكتب الكود"], ["There are two of us, and no layers. One builds the screens and apps, the other the servers and data.", "نحن اثنان دون وسطاء. أحدنا يبني الشاشات والتطبيقات، والآخر الخوادم والبيانات."]],
+  [["You see it every week", "تراه كل أسبوع"], ["Weekly sprints with a live preview. You can change your mind while it is still cheap.", "دورات عمل أسبوعية بمعاينة مباشرة. يمكنك تغيير رأيك والتغيير لا يزال سهلًا."]],
+  [["Arabic from the first screen", "العربية من أول شاشة"], ["Right to left is how we design, not a flip at the end. English comes with it.", "نصمّم من اليمين لليسار من البداية، لا كنسخة معكوسة في النهاية. والإنجليزية معها."]],
+  [["On time, then we stay", "في الموعد، ثم نبقى"], ["After launch we monitor, fix and keep building.", "بعد الإطلاق نراقب ونصلح ونواصل البناء."]],
+];
+
+/** Where to start: ground, choice of the request form, weeks from and to; then the sentence, the answer, the time and what it holds. */
+const DOORS: { c: string; pack: string; from: number; to: number; t: [string, Pair][] }[] = [
+  { c: "#F6E7C9", pack: "mvp", from: 5, to: 9, t: [["0", ["I have an idea and want to test it", "لديّ فكرة وأريد أن أختبرها"]], ["1", ["A first version", "نسخة أولى"]], ["2", ["5 to 9 weeks", "من 5 إلى 9 أسابيع"]], ["5", ["The core journey, designed and built", "المسار الأساسي مصمّمًا ومبنيًا"]], ["6", ["One platform: web or mobile", "منصة واحدة: ويب أو موبايل"]], ["7", ["A simple admin", "لوحة تحكم بسيطة"]], ["8", ["Launch to real users", "الإطلاق لمستخدمين حقيقيين"]]] },
+  { c: "#CFE3DA", pack: "full", from: 12, to: 32, t: [["0", ["I have a business and need a product it runs on", "لديّ عمل وأحتاج منتجًا يقوم عليه"]], ["1", ["A complete product", "منتج متكامل"]], ["2", ["3 to 8 months", "من 3 إلى 8 أشهر"]], ["5", ["iOS, Android and web together", "iOS وAndroid والويب معًا"]], ["6", ["Full admin dashboard, roles and reports", "لوحة تحكم كاملة وأدوار وتقارير"]], ["7", ["Payments, notifications and integrations", "مدفوعات وإشعارات وربط"]], ["8", ["Launch, monitoring and follow-up", "الإطلاق والمراقبة والمتابعة"]]] },
+  { c: "#D2DFEB", pack: "system", from: 12, to: 14, t: [["0", ["My team is buried in sheets and chat groups", "فريقي غارق في الجداول ومجموعات المحادثة"]], ["1", ["An internal system", "نظام داخلي"]], ["2", ["12 to 14 weeks", "من 12 إلى 14 أسبوعًا"]], ["5", ["We map how you work today", "نرسم طريقة عملك الحالية"]], ["6", ["Attendance, projects, clients or bookings", "حضور أو مشاريع أو عملاء أو حجوزات"]], ["7", ["Permissions for every role", "صلاحيات لكل دور"]], ["8", ["Moving your current data in", "نقل بياناتك الحالية"]]] },
+];
+const doors = () => DOORS.map(({ c, pack, from, to, t }, i) => {
+  const [say, answer, long, ...rest] = t, k = (n: string) => `d.${i}.${n}`;
+  return `<article class="v" style="--k:deal;--s:8;--e:40;--j:${1 - i};--c:${c}">${el("h3", k("0"), say[1])}<div class="tm">${ruler(from, to)}${el("b", k("2"), long[1])}</div>${el("p", k("1"), answer[1], 'class="an"')}<ul>${rest.map(([n, x]) => el("li", k(n), x)).join("")}</ul>${el("a", k("9"), ["Ask for a quote", "اطلب عرض سعر"], `class="btn" href="/#contact" data-pack="${pack}"`)}</article>`;
+}).join("");
+
+const STEPS: [Pair, Pair][] = [
+  [["Discover", "الاكتشاف"], ["We dig into the problem, the users and what success looks like.", "نتعمق في المشكلة والمستخدمين وشكل النجاح."]],
+  [["Design", "التصميم"], ["Flows, wireframes and a visual system you can click through.", "مسارات ونماذج ونظام بصري تتنقل فيه بنفسك."]],
+  [["Build", "البناء"], ["Weekly sprints, live previews and no black boxes.", "دورات عمل أسبوعية ومعاينات مباشرة، ولا شيء مخفي."]],
+  [["Launch and scale", "الإطلاق والنمو"], ["Deploy, monitor, iterate. We stay after go-live.", "ننشر ونراقب ونحسّن، ونبقى معك بعد الإطلاق."]],
+];
+/** One phone goes from questions to a plan, to the finished screen, to a family of screens. */
+function process(d: SiteData) {
+  const beside = d.cases.flatMap((c) => tall(c).slice(0, 2)).filter((f) => f !== DRAWN), [a, b] = [d.cases.some((c) => c.s === "visionway") ? "vision2" : beside[1], beside[0]];
+  const step = ([h, p]: [Pair, Pair], i: number) => `<div ${m(["first", "txt", "txt", "stay"][i], i * 25, i * 25 + 25, "sp")}>${el("h3", `t.process.${3 + i * 2}`, h)}${el("p", `t.process.${4 + i * 2}`, p)}</div>`;
+  const ask = (t: Pair, i: number) => `<div ${m("ask", 4 + i * 5, 30 + i * 2, `qz q${i}`)}>${two(t)}</div>`;
+  return `<section class="sc" id="process"><div class="pin"><div class="in ps"><div class="pl">${el("h2", "t.process.1", ["From the first question to launch", "من أول سؤال إلى الإطلاق"], 'class="l"')}<div class="stp">${STEPS.map(step).join("")}</div><div class="rl" aria-hidden="true"><div ${m("fill", 0, 100)}></div></div></div>
+<div class="pf" aria-hidden="true">${a ? `<div ${m("fanL", 80, 94, "tw")}>${pic(d, a, 420)}</div>` : ""}${b ? `<div ${m("fanR", 80, 94, "tw")}>${pic(d, b, 420)}</div>` : ""}${phone(`<div class="blank"></div><div ${m("wires", 22, 46, "ww")}>${plan()}</div><div ${m("wipe", 50, 74, "wp")}><div ${m("unwipe", 50, 74)}>${pic(d, DRAWN, 420)}</div></div>`)}
+${ask(["Who will use it?", "من سيستخدمه؟"], 0)}${ask(["What slows them down?", "ما الذي يعطّلهم؟"], 1)}${ask(["What does success look like?", "كيف يبدو النجاح؟"], 2)}<div ${m("pop", 86, 96, "live")}><i></i>${two(["Live", "يعمل الآن"])}</div></div></div></div></section>`;
+}
+
+/* ---- the request ---- */
+type Choice = [value: string, key: number, label: Pair, phrase: Pair];
+const WHAT: Choice[] = [["web", 8, ["Website or platform", "موقع أو منصة"], ["a website", "موقعًا"]], ["mobile", 9, ["Mobile app", "تطبيق موبايل"], ["a mobile app", "تطبيق موبايل"]], ["shop", 10, ["Store or marketplace", "متجر أو سوق"], ["an online store", "متجرًا إلكترونيًا"]], ["systems", 11, ["Internal system", "نظام داخلي"], ["an internal system", "نظامًا داخليًا"]], ["design", 12, ["Design only", "تصميم فقط"], ["a design", "تصميمًا"]], ["api", 13, ["Integration", "ربط أنظمة"], ["an integration", "ربطًا بين أنظمتنا"]], ["cloud", 14, ["Support for something live", "دعم لمنتج يعمل"], ["support for a live product", "دعمًا لمنتج يعمل"]]];
+const STAGE: Choice[] = [["idea", 17, ["Just an idea", "مجرد فكرة"], ["just an idea", "مجرد فكرة"]], ["plan", 18, ["Requirements are ready", "المتطلبات جاهزة"], ["fully specified", "بمتطلبات جاهزة"]], ["live", 19, ["It exists and needs work", "موجود ويحتاج تطويرًا"], ["live and in need of work", "قائم ويحتاج تطويرًا"]]];
+const WHEN: Choice[] = [["soon", 21, ["As soon as possible", "في أقرب وقت"], ["as soon as possible", "في أقرب وقت"]], ["quarter", 22, ["Within three months", "خلال ثلاثة أشهر"], ["within three months", "خلال ثلاثة أشهر"]], ["open", 23, ["No fixed date", "لا موعد محدد"], ["with no fixed date", "دون موعد محدد"]]];
+const choices = (box: string, field: string, key: number, title: Pair, L: Choice[]) => `<fieldset>${el("legend", `t.contact.${key}`, title)}${L.map(([v, k, t, p]) => `<label><input type="${box}" name="${field}" value="${v}" data-p="${p[0]}" data-pa="${p[1]}">${el("span", `t.contact.${k}`, t)}</label>`).join("")}</fieldset>`;
 /** Asked only when the request goes to the inbox: how to answer. */
-const WHO = '<div class="who"><label><span data-ar="الاسم">Your name</span><input id="lead-name" maxlength="200" autocomplete="name"></label><label><span data-ar="إيميل أو واتساب">Email or WhatsApp</span><input id="lead-to" maxlength="200" autocomplete="email" dir="auto"></label></div>';
+const WHO = `<div class="who"><div><label for="lead-name">${two(["Your name", "الاسم"])}</label><input id="lead-name" maxlength="200" autocomplete="name"></div><div><label for="lead-to">${two(["Email or WhatsApp", "إيميل أو واتساب"])}</label><input id="lead-to" maxlength="200" autocomplete="email" dir="auto"></div></div>`;
+const contact = (d: SiteData) => `<section id="contact"><form class="in" id="reply"><div class="v cbg" style="--k:grow;--s:0;--e:34"></div><div class="card">${el("h2", "t.contact.1", ["Tell us what you need", "قل لنا ماذا تحتاج"], 'class="l"')}
+<p class="snt" aria-live="polite">${el("span", "t.contact.3", ["We need", "نريد"])} <u data-g="what" data-ph="a site, an app, a store" data-pha="موقعًا، تطبيقًا، متجرًا"></u>${el("span", "t.contact.4", [". It is", ". المشروع الآن"])} <u data-g="stage" data-ph="" data-pha=""></u>${el("span", "t.contact.6", [", and we want it", "، ونحتاجه"])} <u data-g="when" data-ph="" data-pha=""></u>.</p>
+<div class="fg"><div>${choices("checkbox", "what", 7, ["What do you want built? Pick one or more.", "ما الذي تريد بناءه؟ اختر واحدًا أو أكثر."], WHAT)}${choices("radio", "stage", 16, ["Where are you now?", "أين وصلت؟"], STAGE)}${choices("radio", "when", 20, ["When do you need it?", "متى تحتاجه؟"], WHEN)}
+<div class="nt1">${el("label", "t.contact.24", ["Anything we should know? It is optional.", "هل من شيء يجب أن نعرفه؟ هذا اختياري."], 'for="note"')}<textarea id="note" rows="3" maxlength="4000" dir="auto"></textarea></div>${d.inbox ? WHO : ""}<div class="act">${el("button", "t.contact.25", d.inbox ? ["Send the request", "أرسل الطلب"] : ["Send it by email", "أرسله بالبريد"], 'class="btn"')}<a class="u" dir="ltr" href="mailto:${d.email}">${d.email}</a></div><p id="msg" role="status"></p></div>
+<aside>${el("h3", "t.contact.28", ["Similar projects took", "مشاريع مشابهة استغرقت"])}<ul id="est"></ul></aside></div></div></form></section>`;
 
-/** The sections by id, in the order of the design. The dashboard moves and hides them; the first and the last stay. */
+const arrow = (to: number, l: Pair) => `<button type="button" data-d="${to}" ${label(l)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${to < 0 ? "M15 4l-8 8 8 8" : "M9 4l8 8-8 8"}"/></svg></button>`;
+
+/** The sections by id, in the order of the design. The dashboard moves and hides them; the first and the last stay, and the projects of the first scene ("works") stand inside it. */
 const SECTIONS: Record<string, (d: SiteData) => string> = {
-  top: () => `<section id="top"><div class="in hero"><div><h1 data-k="t.top.1" data-ar="نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك.">We build the sites, apps and systems your business runs on.</h1><p class="lead2" data-k="t.top.2" data-ar="وكالة برمجيات في القاهرة والرياض. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده.">A software agency in Cairo and Riyadh. We take your idea from the first question to launch, and stay after it.</p><div class="act"><a class="btn" href="/#contact" data-k="t.top.3" data-ar="ابدأ مشروعك">Start a project</a><a class="u" href="/#services" data-k="t.top.4" data-ar="استعرض الخدمات">See the services</a></div></div>
-<div class="show" role="img" aria-label="The BLACKCODE mark, written in ink" data-ar-label="شعار BLACKCODE مكتوبًا بالحبر"><div class="spot" id="h1"></div></div></div>
-<div class="in facts4">${stats()}</div></section>`,
+  top: scenes,
 
-  works: (d) => `<section id="works"><div class="in top2"><h2 data-k="t.works.1" data-ar="بعض ما بنيناه">Some of what we built</h2><p class="lead2" data-k="t.works.2" data-ar="أربعة منتجات، مع أجزاء حقيقية من شاشاتها.">Four products, each with real pieces of its screens.</p></div><div class="scenes">${folders(d)}</div></section>
-<div class="names" aria-label="Products we have built" data-ar-label="منتجات بنيناها"><ul>${names(d)}</ul></div>`,
+  why: (d) => {
+    /* the promise lights up word by word, then steps back and the four points come in under it */
+    const k = "t.why.1", said = d.o.v?.[k], promise: Pair = isPair(said) ? [htm(said[0]), htm(said[1])] : ["We write the code others are afraid of.", "نكتب الكود الذي يهابه الآخرون."];
+    const words = promise.map((t) => { const W = t.split(" "), z = 40 / W.length; return W.map((w, i) => `<span ${m("lit", 2 + i * z, 2 + i * z + z * 1.6)}>${w}</span>`).join(" ") }) as Pair;
+    return `<section class="sc dark" id="why"><div class="pin"><div ${m("open", 0, 100, "en bgp")}></div><div class="in st"><div ${m("riseup", 48, 64, "bigw")}><h2 data-k="${k}">${two(words)}</h2></div><dl>${WHY.map(([a, b], i) => `<div ${m("come", 54 + i * 7, 68 + i * 7, "rs1")}>${el("dt", `t.why.${2 + i * 2}`, a)}${el("dd", `t.why.${3 + i * 2}`, b)}</div>`).join("")}</dl></div></div></section>`;
+  },
 
-  services: (d) => `<section id="services"><div class="in top2"><h2 data-k="t.services.1" data-ar="ماذا نقدّم لك">What we do for you</h2><p class="lead2" data-k="t.services.2" data-ar="خط واحد، من أول رسمة إلى الخادم الذي يعمل عليه المنتج. خذ خدمة واحدة، أو سلّمنا الخط كله.">One line, from the first drawing to the server it runs on. Take one service, or hand us the whole line.</p></div><div class="in fr">${services(d)}</div></section>`,
+  proof: skyline,
 
-  why: () => `<section id="why"><div class="in why"><div><h2 data-k="t.why.1" data-ar="نكتب الكود الذي يهابه الآخرون.">We write the code others are afraid of.</h2><div class="spot" id="hw"></div></div><dl><div class="r"><dt data-k="t.why.2" data-ar="من يردّ عليك هو من يكتب الكود">The person who answers writes the code</dt><dd data-k="t.why.3" data-ar="نحن اثنان دون وسطاء. أحدنا يبني الشاشات والتطبيقات، والآخر الخوادم والبيانات.">There are two of us, and no layers. One builds the screens and apps, the other the servers and data.</dd></div><div class="r"><dt data-k="t.why.4" data-ar="تراه كل أسبوع">You see it every week</dt><dd data-k="t.why.5" data-ar="سبرنتات أسبوعية بمعاينة مباشرة. يمكنك تغيير رأيك والتغيير لا يزال سهلًا.">Weekly sprints with a live preview. You can change your mind while it is still cheap.</dd></div><div class="r"><dt data-k="t.why.6" data-ar="العربية من أول شاشة">Arabic from the first screen</dt><dd data-k="t.why.7" data-ar="نصمّم من اليمين لليسار من البداية، لا كنسخة معكوسة في النهاية. والإنجليزية معها.">Right to left is how we design, not a flip at the end. English comes with it.</dd></div><div class="r"><dt data-k="t.why.8" data-ar="في الموعد، ثم نبقى">On time, then we stay</dt><dd data-k="t.why.9" data-ar="سُلّم 99% من مشاريعنا في موعدها. وبعد الإطلاق نراقب ونصلح ونواصل البناء.">99% of our projects were delivered on time. After launch we monitor, fix and keep building.</dd></div></dl></div></section>`,
+  services: (d) => `<section class="sc" id="services"><div class="pin cq"><div class="in sh">${el("h2", "t.services.1", ["What we do for you", "ماذا نقدّم لك"], 'class="l"')}${el("p", "t.services.2", ["Take one service, or hand us the whole line.", "خذ خدمة واحدة، أو سلّمنا العمل كله."], 'class="lead"')}</div><div ${m("side", 4, 96, "trk")}>${services(d)}</div></div></section>`,
 
-  start: () => `<section id="start"><div class="in"><div class="top2"><h2 data-k="t.start.1" data-ar="من أين تحب أن تبدأ؟">Where would you like to start?</h2><p class="lead2" data-k="t.start.2" data-ar="اختر الجملة التي تشبهك. المدد من مشاريع سلّمناها، والسعر حسب نطاق عملك.">Pick the sentence that sounds like you. The times come from projects we delivered, and the price follows your scope.</p></div><div class="doorw"><div class="doors"><article class="door on" data-sh="bulb"><h3><button type="button" aria-expanded="true" aria-controls="d-mvp"><span data-k="d.0.0" data-ar="لديّ فكرة وأريد أن أختبرها">I have an idea and want to test it</span></button></h3>
-<p class="shut" aria-hidden="true"><span data-k="d.0.1" data-ar="نسخة أولى">A first version</span><b data-k="d.0.2" data-ar="من 5 إلى 9 أسابيع">5 to 9 weeks</b></p>
-<div class="din" id="d-mvp"><div class="dl"><p class="ans"><span data-k="d.0.3" data-ar="ابدأ بـ">Start with</span> <b data-k="d.0.4" data-ar="نسخة أولى">a first version</b></p><ul><li data-k="d.0.5" data-ar="المسار الأساسي مصمّمًا ومبنيًا">The core journey, designed and built</li><li data-k="d.0.6" data-ar="منصة واحدة: ويب أو موبايل">One platform: web or mobile</li><li data-k="d.0.7" data-ar="لوحة تحكم بسيطة">A simple admin</li><li data-k="d.0.8" data-ar="الإطلاق لمستخدمين حقيقيين">Launch to real users</li></ul><a class="btn" href="/#contact" data-pack="mvp" data-k="d.0.9" data-ar="اطلب عرض سعر">Ask for a quote</a></div>
-<div class="dr"><div class="spot"></div><p class="t"><b data-k="d.0.2" data-ar="من 5 إلى 9 أسابيع">5 to 9 weeks</b><span data-k="d.0.10" data-ar="مثل أمان فواتيري وEVO وحراجكم">as with Aman Fawatiri, EVO and Harajcom</span></p></div></div></article><article class="door" data-sh="shop"><h3><button type="button" aria-expanded="false" aria-controls="d-full"><span data-k="d.1.0" data-ar="لديّ عمل وأحتاج منتجًا يقوم عليه">I have a business and need a product it runs on</span></button></h3>
-<p class="shut" aria-hidden="true"><span data-k="d.1.1" data-ar="منتج متكامل">A complete product</span><b data-k="d.1.2" data-ar="من 3 إلى 8 أشهر">3 to 8 months</b></p>
-<div class="din" id="d-full"><div class="dl"><p class="ans"><span data-k="d.1.3" data-ar="ابدأ بـ">Start with</span> <b data-k="d.1.4" data-ar="منتج متكامل">a complete product</b></p><ul><li data-k="d.1.5" data-ar="iOS وAndroid والويب معًا">iOS, Android and web together</li><li data-k="d.1.6" data-ar="لوحة تحكم كاملة وأدوار وتقارير">Full admin dashboard, roles and reports</li><li data-k="d.1.7" data-ar="مدفوعات وإشعارات وربط">Payments, notifications and integrations</li><li data-k="d.1.8" data-ar="الإطلاق والمراقبة والمتابعة">Launch, monitoring and follow-up</li></ul><a class="btn" href="/#contact" data-pack="full" data-k="d.1.9" data-ar="اطلب عرض سعر">Ask for a quote</a></div>
-<div class="dr"><div class="spot"></div><p class="t"><b data-k="d.1.2" data-ar="من 3 إلى 8 أشهر">3 to 8 months</b><span data-k="d.1.10" data-ar="مثل Build Store والوسيط وVisionWay">as with Build Store, Al-Wasit and VisionWay</span></p></div></div></article><article class="door" data-sh="dash"><h3><button type="button" aria-expanded="false" aria-controls="d-system"><span data-k="d.2.0" data-ar="فريقي غارق في الجداول ومجموعات المحادثة">My team is buried in sheets and chat groups</span></button></h3>
-<p class="shut" aria-hidden="true"><span data-k="d.2.1" data-ar="نظام داخلي">An internal system</span><b data-k="d.2.2" data-ar="من 12 إلى 14 أسبوعًا">12 to 14 weeks</b></p>
-<div class="din" id="d-system"><div class="dl"><p class="ans"><span data-k="d.2.3" data-ar="ابدأ بـ">Start with</span> <b data-k="d.2.4" data-ar="نظام داخلي">an internal system</b></p><ul><li data-k="d.2.5" data-ar="نرسم طريقة عملك الحالية">We map how you work today</li><li data-k="d.2.6" data-ar="حضور أو مشاريع أو عملاء أو حجوزات">Attendance, projects, clients or bookings</li><li data-k="d.2.7" data-ar="صلاحيات لكل دور">Permissions for every role</li><li data-k="d.2.8" data-ar="نقل بياناتك الحالية">Moving your current data in</li></ul><a class="btn" href="/#contact" data-pack="system" data-k="d.2.9" data-ar="اطلب عرض سعر">Ask for a quote</a></div>
-<div class="dr"><div class="spot"></div><p class="t"><b data-k="d.2.2" data-ar="من 12 إلى 14 أسبوعًا">12 to 14 weeks</b><span data-k="d.2.10" data-ar="مثل Orbit HR وAtlas CRM وPulse Clinic">as with Orbit HR, Atlas CRM and Pulse Clinic</span></p></div></div></article></div></div><p class="notsure"><span data-k="t.start.3" data-ar="لست متأكدًا؟">Not sure which one?</span> <a class="u" href="/#contact" data-k="t.start.4" data-ar="احكِ لنا ما عندك، ونقترح عليك البداية">Tell us what you have, and we will suggest a start</a></p></div></section>`,
+  process,
 
-  process: () => `<section id="process"><div class="pin"><div class="in">
-  <div class="head"><h2 data-k="t.process.1" data-ar="ضربة واحدة،&lt;br&gt;أربع حركات">One stroke,<br>four movements</h2><p class="lead" data-k="t.process.2" data-ar="يمرّ كل مشروع بالحركات الأربع نفسها، من أول سؤال إلى يوم الإطلاق.">Every project moves through the same four gestures, from the first question to the day it goes live.</p></div>
-  <div class="spot" id="a5"><ol class="met" id="met"><li><h3 data-k="t.process.3" data-ar="الاكتشاف">Discover</h3><p data-k="t.process.4" data-ar="نتعمق في المشكلة والمستخدمين وشكل النجاح.">We dig into the problem, the users and what success looks like.</p></li><li><h3 data-k="t.process.5" data-ar="التصميم">Design</h3><p data-k="t.process.6" data-ar="مسارات ونماذج ونظام بصري تتنقل فيه بنفسك.">Flows, wireframes and a visual system you can click through.</p></li><li><h3 data-k="t.process.7" data-ar="البناء">Build</h3><p data-k="t.process.8" data-ar="سبرنتات أسبوعية ومعاينات مباشرة، ولا شيء مخفي.">Weekly sprints, live previews and no black boxes.</p></li><li><h3 data-k="t.process.9" data-ar="الإطلاق والنمو">Launch and scale</h3><p data-k="t.process.10" data-ar="ننشر ونراقب ونحسّن، ونبقى معك بعد الإطلاق.">Deploy, monitor, iterate. We stay after go-live.</p></li></ol></div>
-  <div class="steps" id="steps"><button data-i="0"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 34A16 16 0 1 1 28 34"/><path pathLength="1" d="M11 34A16 16 0 1 1 28 34"/></svg><span data-k="t.process.3" data-ar="الاكتشاف">Discover</span></button><button data-i="1"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33L20 7L32 33H11"/><path pathLength="1" d="M8 33L20 7L32 33H11"/></svg><span data-k="t.process.5" data-ar="التصميم">Design</span></button><button data-i="2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33V8H33V33H10"/><path pathLength="1" d="M7 33V8H33V33H10"/></svg><span data-k="t.process.7" data-ar="البناء">Build</span></button><button data-i="3"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 23L36 18"/><path pathLength="1" d="M4 23L36 18"/></svg><span data-k="t.process.11" data-ar="الإطلاق">Launch</span></button></div>
-</div></div></section>`,
-
-  proof: (d) => `<section id="proof"><div class="in"><div class="top2"><h2 data-k="t.proof.1" data-ar="كم استغرقت مشاريعنا">How long our projects took</h2><div>${timelineLead(d)}</div></div>
-<div class="sched"><div class="mon" aria-hidden="true"><i style="inset-inline-start:12.50%"><span data-k="t.proof.3" data-ar="شهر">1 month</span></i><i style="inset-inline-start:25.00%"><span data-k="t.proof.4" data-ar="2">2</span></i><i style="inset-inline-start:37.50%"><span data-k="t.proof.5" data-ar="3">3</span></i><i style="inset-inline-start:50.00%"><span data-k="t.proof.6" data-ar="4">4</span></i><i style="inset-inline-start:62.50%"><span data-k="t.proof.7" data-ar="5">5</span></i><i style="inset-inline-start:75.00%"><span data-k="t.proof.8" data-ar="6">6</span></i><i style="inset-inline-start:87.50%"><span data-k="t.proof.9" data-ar="7">7</span></i><i style="inset-inline-start:100.00%"><span data-k="t.proof.10" data-ar="8 أشهر">8 months</span></i></div><ul class="lines">${timeline(d)}</ul></div><p class="more">${allProjects(d)}</p></div></section>`,
+  start: () => `<section id="start"><div class="in"><div class="hd">${el("h2", "t.start.1", ["Where would you like to start?", "من أين تحب أن تبدأ؟"], 'class="l"')}${el("p", "t.start.2", ["The times come from projects we delivered, and the price follows your scope.", "المدد من مشاريع سلّمناها، والسعر حسب نطاق عملك."], 'class="lead"')}</div><div class="doors">${doors()}</div></div></section>`,
 
   /* not on the page before there is a review to show */
   reviews: (d) => {
-    if (!d.o.reviews?.length) return "";
-    const { pick, pile } = letters(d);
-    return `<section id="reviews"><div class="in letters"><div class="lh"><h2 data-k="t.reviews.1" data-ar="ماذا قال عملاؤنا">What our clients said</h2><p class="lead2" data-k="t.reviews.2" data-ar="بكلماتهم كما كتبوها، ومع كل رأي مصدره.">In their own words, each with where it comes from.</p></div>${pile}${pick}</div><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="worn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/><feComposite in2="n" operator="arithmetic" k1="1.6" k2=".25"/></filter></svg></section>`;
+    const L = reviews(d);
+    return L.length ? `<section id="reviews"><div class="in hd">${el("h2", "t.reviews.1", ["What our clients said", "ماذا قال عملاؤنا"], 'class="l"')}${L.length > 1 ? `<div class="arr"><span dir="ltr"><b id="rn">1</b> / ${L.length}</span>${arrow(-1, ["Previous", "السابق"])}${arrow(1, ["Next", "التالي"])}</div>` : ""}</div><ul class="rv" id="rv" tabindex="0" ${label(["Client reviews", "آراء العملاء"])}>${L.join("")}</ul></section>` : "";
   },
 
-  faq: (d) => `<section id="faq"><div class="in faq"><div><h2 data-k="t.faq.1" data-ar="قبل أن تسأل">Before you ask</h2><div class="spot" id="hq"></div></div><div>${questions(d)}</div></div></section>`,
+  faq: (d) => `<section id="faq"><div class="in fq">${el("h2", "t.faq.1", ["Before you ask", "قبل أن تسأل"], 'class="l"')}<div>${questions(d)}</div></div></section>`,
 
-  contact: (d) => `<section id="contact"><form class="in ask" id="reply">
-<div class="askh"><h2 data-k="t.contact.1" data-ar="قل لنا ماذا تحتاج">Tell us what you need</h2><p class="lead2" data-k="t.contact.2" data-ar="أكمل الجملة. نردّ عليك بأسئلة، ثم بعرض سعر واضح.">Complete the sentence. We reply with questions, then a clear quote.</p></div>
-<p class="sent"><span class="ln"><span data-k="t.contact.3" data-ar="نريد">We need</span> <button type="button" class="gap" data-k="what" aria-controls="q-what"><span class="gv" data-ph="a site, an app, a store" data-pha="موقعًا، تطبيقًا، متجرًا">a site, an app, a store</span><i class="ul"></i></button><b>.</b></span> <span class="ln"><span data-k="t.contact.4" data-ar="المشروع الآن">It is</span> <button type="button" class="gap" data-k="stage" aria-controls="q-stage"><span class="gv" data-ph="at what stage?" data-pha="في أي مرحلة؟">at what stage?</span><i class="ul"></i></button><b data-k="t.contact.5" data-ar="،">,</b></span> <span class="ln"><span data-k="t.contact.6" data-ar="ونحتاجه">and we want it</span> <button type="button" class="gap" data-k="when" aria-controls="q-when"><span class="gv" data-ph="when?" data-pha="متى؟">when?</span><i class="ul"></i></button><b>.</b></span></p>
-<div class="askb"><div class="tray">
-<fieldset id="q-what"><legend data-k="t.contact.7" data-ar="ما الذي تريد بناءه؟ اختر واحدًا أو أكثر.">What do you want built? Pick one or more.</legend><div class="chips"><label><input type="checkbox" name="what" value="web" data-p="a website" data-pa="موقعًا"><span data-k="t.contact.8" data-ar="موقع أو منصة">Website or platform</span></label><label><input type="checkbox" name="what" value="mobile" data-p="a mobile app" data-pa="تطبيق موبايل"><span data-k="t.contact.9" data-ar="تطبيق موبايل">Mobile app</span></label><label><input type="checkbox" name="what" value="shop" data-p="an online store" data-pa="متجرًا إلكترونيًا"><span data-k="t.contact.10" data-ar="متجر أو سوق">Store or marketplace</span></label><label><input type="checkbox" name="what" value="systems" data-p="an internal system" data-pa="نظامًا داخليًا"><span data-k="t.contact.11" data-ar="نظام داخلي">Internal system</span></label><label><input type="checkbox" name="what" value="design" data-p="a design" data-pa="تصميمًا"><span data-k="t.contact.12" data-ar="تصميم فقط">Design only</span></label><label><input type="checkbox" name="what" value="api" data-p="an integration" data-pa="ربطًا بين أنظمتنا"><span data-k="t.contact.13" data-ar="ربط أنظمة">Integration</span></label><label><input type="checkbox" name="what" value="cloud" data-p="support for a live product" data-pa="دعمًا لمنتج يعمل"><span data-k="t.contact.14" data-ar="دعم لمنتج يعمل">Support for something live</span></label></div><button class="btn nx" type="button" data-k="t.contact.15" data-ar="التالي">Next</button></fieldset>
-<fieldset id="q-stage" hidden><legend data-k="t.contact.16" data-ar="أين وصلت؟">Where are you now?</legend><div class="chips"><label><input type="radio" name="stage" value="idea" data-p="just an idea" data-pa="مجرد فكرة"><span data-k="t.contact.17" data-ar="مجرد فكرة">Just an idea</span></label><label><input type="radio" name="stage" value="plan" data-p="fully specified" data-pa="بمتطلبات جاهزة"><span data-k="t.contact.18" data-ar="المتطلبات جاهزة">Requirements are ready</span></label><label><input type="radio" name="stage" value="live" data-p="live and in need of work" data-pa="قائم ويحتاج تطويرًا"><span data-k="t.contact.19" data-ar="موجود ويحتاج تطويرًا">It exists and needs work</span></label></div><button class="btn nx" type="button" data-k="t.contact.15" data-ar="التالي">Next</button></fieldset>
-<fieldset id="q-when" hidden><legend data-k="t.contact.20" data-ar="متى تحتاجه؟">When do you need it?</legend><div class="chips"><label><input type="radio" name="when" value="soon" data-p="as soon as possible" data-pa="في أقرب وقت"><span data-k="t.contact.21" data-ar="في أقرب وقت">As soon as possible</span></label><label><input type="radio" name="when" value="quarter" data-p="within three months" data-pa="خلال ثلاثة أشهر"><span data-k="t.contact.22" data-ar="خلال ثلاثة أشهر">Within three months</span></label><label><input type="radio" name="when" value="open" data-p="with no fixed date" data-pa="دون موعد محدد"><span data-k="t.contact.23" data-ar="لا موعد محدد">No fixed date</span></label></div><button class="btn nx" type="button" data-k="t.contact.15" data-ar="التالي">Next</button></fieldset>
-<fieldset id="q-send" hidden><legend data-k="t.contact.24" data-ar="هل من شيء يجب أن نعرفه؟ هذا اختياري.">Anything we should know? It is optional.</legend><textarea id="note" aria-label="Details" data-ar-label="التفاصيل" placeholder="What it should do, and for whom" data-ar-ph="ماذا يفعل، ولمن"></textarea>${d.inbox ? WHO : ""}<div class="act"><button class="btn" data-k="t.contact.25" ${d.inbox ? 'data-ar="أرسل الطلب">Send the request' : 'data-ar="أرسله بالبريد">Send it by email'}</button><button class="plain" type="button" id="copy" data-k="t.contact.26" data-ar="انسخ الطلب">Copy the request</button></div></fieldset>
-<p class="dir"><span data-k="t.contact.27" data-ar="أو راسلنا مباشرة:">Or write to us directly:</span> <a class="u" href="mailto:${d.email}">${d.email}</a></p></div>
-<div class="est" aria-live="polite"><div class="spot" id="a7"></div><div><small data-k="t.contact.28" data-ar="مشاريع مشابهة أخذت">Similar projects took</small><b id="st"></b><p id="sp"></p></div></div></div></form>${footer(d)}</section>`,
+  contact,
 };
 
 export function homeHtml(d: SiteData) {
   const all = Object.keys(SECTIONS), mid = [...new Set([...(d.o.order?.sec ?? []), ...all])].filter((s) => all.includes(s) && s !== "top" && s !== "contact");
-  const html = ["top", ...mid, "contact"].map((s) => SECTIONS[s](d)).join("\n");
-  return dress(d, d.cards.length ? html : html.replace('<section id="works"', '<section id="works" hidden'));
+  /* the projects of the first scene go with their section */
+  const shown = d.o.hide?.["sec.works"] ? { ...d, cards: [] } : d;
+  return dress(d, ["top", ...mid, "contact"].map((s) => SECTIONS[s](shown)).join("\n") + footer(d));
 }

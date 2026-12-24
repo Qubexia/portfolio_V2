@@ -1,13 +1,12 @@
-/* What stays on every page: the skip link, the bar, and the menu sheet of small screens. */
+/* What stays on every page: the skip link, the bar, and on small screens the dock with its menu. */
 import { dress } from "./overlay";
-import type { SiteData } from "./types";
+import { el, label, logo, places, two } from "./parts";
+import type { Pair, SiteData } from "./types";
 
-export const chromeHtml = (d: SiteData) => dress(d, `<a class="skip" href="/#services" data-k="t.misc.1" data-ar="انتقل إلى المحتوى">Skip to content</a>
-<header id="bar">
-  <a class="logo" href="/#top" aria-label="BLACKCODE, back to the top" data-ar-label="BLACKCODE، إلى أعلى الصفحة"><i></i><b>BLACKCODE</b></a>
-  <nav id="links" aria-label="Main" data-ar-label="القائمة الرئيسية"><a href="/#services" data-k="t.header.1" data-ar="الخدمات">Services</a><a href="/#start" data-k="t.header.2" data-ar="نقاط البداية">Where to start</a><a href="/#process" data-k="t.header.3" data-ar="طريقة العمل">How we work</a><a href="/projects" data-k="t.header.4" data-ar="المشاريع">Projects</a><a href="/#faq" data-k="t.header.5" data-ar="الأسئلة">Questions</a><span id="mark"></span></nav>
-  <div class="side"><button class="lang" id="lang" lang="ar" aria-label="اعرض الموقع بالعربية">عربي</button><a class="btn" href="/#contact" data-k="t.header.6" data-ar="ابدأ مشروعك">Start a project</a>
-  <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="sheet"></button></div>
-</header>
-<div id="sheet" role="dialog" aria-label="Menu" data-ar-label="القائمة"><ul><li><a href="/#services" style="--n:0" data-k="t.header.1" data-ar="الخدمات">Services</a></li><li><a href="/#start" style="--n:1" data-k="t.header.2" data-ar="نقاط البداية">Where to start</a></li><li><a href="/#process" style="--n:2" data-k="t.header.3" data-ar="طريقة العمل">How we work</a></li><li><a href="/projects" style="--n:3" data-k="t.header.4" data-ar="المشاريع">Projects</a></li><li><a href="/#faq" style="--n:4" data-k="t.header.5" data-ar="الأسئلة">Questions</a></li><li><a href="/#contact" style="--n:5" data-k="t.header.6" data-ar="ابدأ مشروعك">Start a project</a></li></ul>
-  <div><a class="mail u" href="mailto:${d.email}">${d.email}</a><p data-k="t.header.7" data-ar="القاهرة والرياض وعن بُعد">Cairo, Riyadh and remote</p></div></div>`);
+export function chromeHtml(d: SiteData) {
+  const start = el("a", "t.header.6", ["Start a project", "ابدأ مشروعك"] as Pair, 'class="cta" href="/#contact"'), P = places(d), menu = label(["Menu", "القائمة"]);
+  return dress(d, `${el("a", "t.misc.1", ["Skip to content", "انتقل إلى المحتوى"], 'class="skip" href="/#why"')}
+<header id="bar"><div class="nb">${logo()}<span class="here" aria-hidden="true"></span><nav id="links" ${label(["Main", "القائمة الرئيسية"])}><div><i class="hl" aria-hidden="true"></i>${P.map(([k, h, n]) => el("a", k, n, `href="${h}"`)).join("")}</div></nav><button id="lang" class="lg" type="button" ${label(["اعرض الموقع بالعربية", "Show the site in English"])}><span class="e" lang="ar">عربي</span><span class="a" lang="en">EN</span></button>${start}<div class="prog" aria-hidden="true"></div></div></header>
+<div id="veil"></div><nav id="sheet" ${menu} inert><a href="/#top" style="--i:0"><span>${two(["Home", "الرئيسية"])}</span></a>${P.map(([k, h, n], i) => `<a href="${h}" style="--i:${i + 1}">${el("span", k, n)}</a>`).join("")}</nav>
+<div id="dock"><button id="burger" type="button" aria-expanded="false" aria-controls="sheet" ${menu}><i></i><span class="here"></span></button>${d.o.bot?.off ? "" : `<button id="dock-b" type="button" aria-controls="bot-p" ${label(["Ask the AI assistant", "اسأل المساعد الذكي"])}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chat"/></svg></button>`}${start}</div>`);
+}

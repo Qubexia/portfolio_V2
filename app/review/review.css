@@ -1,11 +1,11 @@
-/* The page clients open from a link: a letter to fill in, with nothing else on it */
+/* The page clients open from a link: a form to fill in, with nothing else on it */
 .rvp{width:min(640px,100% - 40px);margin-inline:auto;padding:26px 0 90px}
-.rvp header{display:flex;justify-content:space-between;align-items:center}.rvp .lang{min-width:48px;min-height:48px;border:0;background:none;color:inherit;font:500 16px/1 var(--sans);cursor:pointer}
-.rvp h1{font-size:clamp(34px,6vw,52px);margin:clamp(44px,9vh,90px) 0 16px}.rvp h1+p{font-size:19px;color:#4d473e}
+.rvp header{display:flex;justify-content:space-between;align-items:center}.rvp .lang{min-width:48px;min-height:48px;border:0;background:none;color:inherit;font:500 16px/1 var(--f);cursor:pointer}
+.rvp h1{font-size:clamp(34px,6vw,52px);margin:clamp(44px,9vh,90px) 0 16px}.rvp h1+p{font-size:19px;color:var(--dim)}
 .rvp form{display:grid;gap:24px;margin-top:40px}.rvp .two{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px}
 .rvp label:not(.yes){display:grid;gap:7px;font-weight:600}.rvp small{font-size:15px;font-weight:400;color:var(--dim)}
-.rvp :is(input:not([type=checkbox]),textarea){width:100%;min-height:52px;padding:12px 16px;border:1px solid #1a181659;border-radius:14px;background:#fffefa;font:inherit;font-weight:400;color:inherit}.rvp textarea[name=text]{min-height:170px;resize:vertical;line-height:1.7}.rvp :is(input,textarea):focus{outline:2px solid var(--ink);outline-offset:0;border-color:transparent}
+.rvp :is(input:not([type=checkbox]),textarea){width:100%;min-height:52px;padding:12px 16px;border:1px solid #15181b40;border-radius:12px;background:#fff;font:inherit;font-weight:400;color:inherit}.rvp textarea[name=text]{min-height:170px;resize:vertical;line-height:1.7}.rvp :is(input,textarea):focus{outline:2px solid var(--ink);outline-offset:0;border-color:transparent}
 .rvp .yes{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;cursor:pointer}.rvp .yes input{width:24px;height:24px;margin:3px 0 0;accent-color:var(--ink)}
-.rvp .btn{justify-self:start;min-height:54px;padding:0 32px;font-size:17px}.rvp .btn:disabled{opacity:.5;cursor:default}.rvp [role=alert]{color:#a8341f;font-weight:600}.rvp [role=alert]:empty{display:none}
+.rvp .btn{justify-self:start;min-height:54px;padding:0 32px;font-size:17px}.rvp .btn:disabled{opacity:.5;cursor:default}.rvp [role=alert]{color:#96281a;font-weight:600}.rvp [role=alert]:empty{display:none}
 .rvp .trap{position:absolute;inset-inline-start:-9999px}
 @media(max-width:560px){.rvp .two{grid-template-columns:1fr}}

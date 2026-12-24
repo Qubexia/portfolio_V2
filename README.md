@@ -1,13 +1,13 @@
 # BLACKCODE — Portfolio
 
-Studio website for **BLACKCODE**, in English and Arabic: ink on paper, with a brush-painted enso whose stroke flows from section to section and from page to page.
+Studio website for **BLACKCODE**, in English and Arabic: calm grounds, large type, and scenes that move with the scroll.
 
 The site is a [Next.js](https://nextjs.org) app (App Router).
 
 ## Pages
 
-- `/` — home: hero, services, featured work, where to start, how we work, questions, and the project request.
-- `/projects` — every project.
+- `/` — home: the opening scene with real screens, why us, every project on a timeline, services, how we work, where to start, reviews, questions, and the project request.
+- `/projects` — every project, filtered by field.
 - `/work/[slug]` — one project.
 - `/services/[slug]` — one service.
 
@@ -51,8 +51,10 @@ The assistant answers from the site's content with its own rules. With `ANTHROPI
 ## Code
 
 - `lib/site/*.ts` — the markup of each page, used on the server for the first page and in the browser for the rest.
-- `lib/site/engine` — what runs in the browser: `ink.js` (WebGL brush), `pages.js` (moving between pages, language, request form), `nav.js`, `lang.js`, `bot.js` and `botink.js` (assistant), `preview.js` (the page inside the dashboard).
-- `app/site.css` — all styles. `public/img` — all images of the design.
+- `lib/site/engine` — what runs in the browser: `pages.js` (moving between pages), `scroll.js` and `reveal.js` (motion), `skyline.js` (the timeline), `wall.js` (the projects page), `form.js`, `reviews.js`, `nav.js`, `lang.js`, `bot.js` (assistant), `preview.js` (the page inside the dashboard).
+- Both languages are in the page, as `.e` and `.a` spans written by `bilingual()` in `overlay.ts`; the style sheet shows one of them.
+- A scene is a tall `.sc` section with a `.pin` that stays on screen. Its parts are `.m` elements with a keyframe name and the stretch of the scroll it plays over: `--k`, `--s` and `--e`. Browsers with scroll timelines run them in CSS (`html.tl`); in the others `scroll.js` drives the same keyframes (`html.nt`). With reduced motion, or the motion switch in the dashboard, everything stands still and readable.
+- `app/site.css` — all styles. `public/img` — the logo and the original projects' pictures. Pictures are resized by `/_next/image`, uploads included.
 
 ## Running locally
 

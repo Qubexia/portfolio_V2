@@ -1,14 +1,20 @@
-/* The projects page: six projects looked at closely, then the archive by year. */
-import { archive, archiveLead, ask, details, dial, projectsLead, reel } from "./parts";
+/* The projects page: every project as a card, by field. Choosing a field moves the cards (engine/pages.js). */
 import { dress } from "./overlay";
-import type { SiteData } from "./types";
+import { el, footer, invite, label, projectCard } from "./parts";
+import type { Case, Pair, SiteData } from "./types";
 
-export const projectsHtml = (d: SiteData) => dress(d, `<section id="work"><div class="in"><h1 style="font-size:clamp(44px,6vw,88px);font-weight:300" data-k="t.work.1" data-ar="المشاريع">Projects</h1>${projectsLead(d)}</div>
-  <div class="in reel" id="reel">${reel(d)}</div>
-</section>
+const FIELDS: [string, Pair][] = [["shop", ["Stores and marketplaces", "متاجر وأسواق"]], ["book", ["Bookings and services", "حجوزات وخدمات"]], ["sys", ["Business systems", "أنظمة شركات"]], ["comm", ["Learning and community", "تعليم ومجتمع"]], ["tool", ["Work tools", "أدوات عمل"]]];
+const OF: Record<string, string> = {
+  shop: "done-store alsalam molnz realestate buildstore harajcom asema earno souq-express darzah", book: "kantic puresite visionway realer fawateer heat throwline", sys: "film-photography triple-admin gate german-cranes mosque-lessons orbit-hr ledger-pro pulse-clinic atlas-crm", comm: "tabyan zakerly na-academy evo throwback treasure-hunt bayan-learn", tool: "replink factory-panel qalamy waypoint-maps",
+};
+/** A project added later is placed by its kinds of work. When they do not tell, it is found under All. */
+const field = (c: Case) => Object.keys(OF).find((k) => OF[k].split(" ").includes(c.s)) ?? (/shop/.test(c.tg ?? "") ? "shop" : /systems/.test(c.tg ?? "") ? "sys" : "");
 
-<section id="archive" aria-labelledby="ah"><div class="in arch" id="arch">
-  <div class="dial" aria-hidden="true"><div class="spot" id="a4b"><div class="year" id="year">${dial(d)}</div></div><div class="det" id="det">${details(d)}</div></div>
-  <div class="list"><h2 id="ah" data-k="t.archive.12" data-ar="بقية الأرشيف">The rest of the archive</h2>${archiveLead(d)}${archive(d)}</div>
-</div></section>
-${ask(d, "a8")}`);
+export function projectsHtml(d: SiteData) {
+  const n = d.cases.length, chip = (f: string, k: string, t: Pair, count: number) => `<button type="button" data-f="${f}" aria-pressed="${f === "all"}">${el("span", k, t)}<i>${count}</i></button>`;
+  const chips = chip("all", "t.work.3", ["All", "الكل"], n) + FIELDS.map(([f, t], i) => { const x = d.cases.filter((c) => field(c) === f).length; return x ? chip(f, `t.work.${4 + i}`, t, x) : "" }).join("");
+  return dress(d, `<section class="ph1"><div class="in"><h1 tabindex="-1"><span class="rw">${el("span", "t.work.1", ["Projects", "مشاريعنا"])}</span><sup class="num2" data-to="${n}">${n}</sup></h1>${el("p", "t.work.2", ["Everything we have built and launched, or are still building. Pick a field, then open a project.", "كل ما بنيناه وأطلقناه، وما زلنا نبنيه. اختر المجال، ثم افتح المشروع."], 'class="lead"')}</div></section>
+<div class="fwr"><div class="fbar"><div class="chips" role="group" ${label(["Filter", "تصفية"])}>${chips}</div></div>
+<section class="pgs"><div class="in"><ul class="pg3">${d.cases.map((c) => projectCard(d, c, field(c))).join("")}</ul><p class="sr" role="status" id="pst"></p></div></section></div>
+${invite("t.work.9", [`Yours could be number ${n + 1}`, `المشروع رقم ${n + 1} قد يكون مشروعك`])}${footer(d)}`);
+}

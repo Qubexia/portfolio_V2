@@ -14,7 +14,7 @@ export type CaseAr = {
 export type Case = {
   /** slug: /work/<s> */
   s: string;
-  /** name, type, year, colour, ink shape (see SH in engine/ink.js) */
+  /** name, type, year, colour, a shape of the earlier design, not drawn any more */
   n: string; t: string; y: number; c: string; sh: string;
   /** description, what we did, runs on, built in, the problem, the solution */
   d: string; did: string; on: string; tm: string; q: string; a: string;
@@ -28,7 +28,7 @@ export type Case = {
   ds?: Pair;
   /** main picture, second picture, 1 when they are wide screens. A picture is a name in /public/img, or one the dashboard added (SiteData.img) */
   v?: [string, string, number];
-  /** kinds of work, when they were changed in the dashboard (see TG in engine/pages.js) */
+  /** kinds of work, when they were changed in the dashboard (see TG in parts.ts) */
   tg?: string;
   /** which features and results of the dashboard these are, when some are hidden */
   fk?: number[];
