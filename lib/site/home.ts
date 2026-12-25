@@ -18,15 +18,15 @@ function questions(d: SiteData) {
 }
 
 /* ---- what the headline names, being built beside it: a website on one side, a system on the other, and the app is the phone between them ---- */
-/** A piece of a drawing: how it arrives and its paint (l: a line drawn along, b: a bar that rises, p: a panel that settles; f: ink, t: tint, a: accent), then its place in percent. */
+/** A piece of a drawing: how it arrives and its paint (l: a line drawn along, b: a bar that rises, p: a panel that settles; f: ink, t: tint, hot: accent), then its place in percent. */
 type Piece = [kind: string, x: number, y: number, w: number, h: number];
 const SITE: Piece[][] = [
-  [["l f", 6, 20, 38, 6], ["l f", 6, 30, 27, 6], ["l", 6, 42, 32, 2.4], ["p a", 6, 50, 16, 8], ["p t", 54, 19, 40, 39], ["p", 6, 67, 27, 25], ["p", 36.5, 67, 27, 25], ["p", 67, 67, 27, 25]],
-  [["p t", 6, 18, 88, 18], ["p", 6, 43, 20, 30], ["p", 28.7, 43, 20, 30], ["p", 51.3, 43, 20, 30], ["p", 74, 43, 20, 30], ["l f", 6, 78, 13, 3], ["l f", 28.7, 78, 13, 3], ["l f", 51.3, 78, 13, 3], ["p a", 74, 78, 20, 9]],
+  [["l f", 6, 20, 38, 6], ["l f", 6, 30, 27, 6], ["l", 6, 42, 32, 2.4], ["p hot", 6, 50, 16, 8], ["p t", 54, 19, 40, 39], ["p", 6, 67, 27, 25], ["p", 36.5, 67, 27, 25], ["p", 67, 67, 27, 25]],
+  [["p t", 6, 18, 88, 18], ["p", 6, 43, 20, 30], ["p", 28.7, 43, 20, 30], ["p", 51.3, 43, 20, 30], ["p", 74, 43, 20, 30], ["l f", 6, 78, 13, 3], ["l f", 28.7, 78, 13, 3], ["l f", 51.3, 78, 13, 3], ["p hot", 74, 78, 20, 9]],
 ];
 const SYSTEM: Piece[][] = [
-  [["p", 24, 19, 21, 17], ["p t", 48.5, 19, 21, 17], ["p", 73, 19, 21, 17], ["b f", 26, 66, 5, 25], ["b f", 34, 57, 5, 34], ["b f", 42, 62, 5, 29], ["b a", 50, 46, 5, 45], ["b f", 58, 54, 5, 37], ["l", 73, 48, 21, 2.4], ["l", 73, 60, 16, 2.4], ["l", 73, 72, 19, 2.4]],
-  [["p", 24, 19, 70, 14], ["p", 24, 38, 70, 14], ["p t", 24, 57, 70, 14], ["p", 24, 76, 70, 14], ["l f", 28, 24.5, 22, 3], ["l f", 28, 43.5, 28, 3], ["l f", 28, 62.5, 18, 3], ["l f", 28, 81.5, 25, 3], ["p a", 82, 61, 8, 6]],
+  [["p", 24, 19, 21, 17], ["p t", 48.5, 19, 21, 17], ["p", 73, 19, 21, 17], ["b f", 26, 66, 5, 25], ["b f", 34, 57, 5, 34], ["b f", 42, 62, 5, 29], ["b hot", 50, 46, 5, 45], ["b f", 58, 54, 5, 37], ["l", 73, 48, 21, 2.4], ["l", 73, 60, 16, 2.4], ["l", 73, 72, 19, 2.4]],
+  [["p", 24, 19, 70, 14], ["p", 24, 38, 70, 14], ["p t", 24, 57, 70, 14], ["p", 24, 76, 70, 14], ["l f", 28, 24.5, 22, 3], ["l f", 28, 43.5, 28, 3], ["l f", 28, 62.5, 18, 3], ["l f", 28, 81.5, 25, 3], ["p hot", 82, 61, 8, 6]],
 ];
 const drawing = (pages: Piece[][], fixed = "") => `<div class="wf"><b></b>${fixed}${pages.map((P, i) => `<div class="pg0">${P.map(([k, x, y, w, h], n) => `<i class="${k}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--i:${n}"></i>`).join("")}</div>`).join("")}</div>`;
 
