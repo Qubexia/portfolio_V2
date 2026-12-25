@@ -1,4 +1,4 @@
-/* The page clients open from a link: a form to fill in, with nothing else on it */
+/* Pages that stand alone: the review form clients open from a link, and the privacy page */
 .rvp{width:min(640px,100% - 40px);margin-inline:auto;padding:26px 0 90px}
 .rvp header{display:flex;justify-content:space-between;align-items:center}.rvp .lang{min-width:48px;min-height:48px;border:0;background:none;color:inherit;font:500 16px/1 var(--f);cursor:pointer}
 .rvp h1{font-size:clamp(34px,6vw,52px);margin:clamp(44px,9vh,90px) 0 16px}.rvp h1+p{font-size:19px;color:var(--dim)}
@@ -9,3 +9,4 @@
 .rvp .btn{justify-self:start;min-height:54px;padding:0 32px;font-size:17px}.rvp .btn:disabled{opacity:.5;cursor:default}.rvp [role=alert]{color:#96281a;font-weight:600}.rvp [role=alert]:empty{display:none}
 .rvp .trap{position:absolute;inset-inline-start:-9999px}
 @media(max-width:560px){.rvp .two{grid-template-columns:1fr}}
+.prv section{padding:0;margin-top:44px}.prv h2{font-size:clamp(23px,3vw,28px);line-height:1.4;margin:0 0 10px}.prv :is(section p,section+p){margin:0 0 12px;line-height:1.85}.prv section+p{margin-top:44px}

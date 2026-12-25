@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Alexandria, Schibsted_Grotesk } from "next/font/google";
+import { SITE } from "@/lib/seo";
 import "./site.css";
 
 // No fallback metrics: the generated fallback fonts carry Arabic letters and would be used before Alexandria.
@@ -8,6 +9,7 @@ const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--schibsted
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--alexandria", display: "swap", adjustFontFallback: false });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "BLACKCODE, a software agency", template: "%s" },
   description: "A software agency in Cairo and Riyadh. We build the sites, apps and systems your business runs on, from the first question to launch and after it.",
 };

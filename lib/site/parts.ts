@@ -74,7 +74,7 @@ export const places = (d: SiteData): [string, string, Pair][] => ([
 export const footer = (d: SiteData) => {
   const out = (url: string, k: string, name: Pair) => (url ? el("a", k, name, `href="${url}" target="_blank" rel="noopener"`) : "");
   return `<footer><div class="in">${el("p", "t.footer.1", ["We build it, and we stay.", "نبنيه، ونبقى معك."], 'class="fl"')}<nav ${label(["Footer", "روابط آخر الصفحة"])}>${places(d).map(([k, h, n]) => el("a", k, n, `href="${h}"`)).join("")}</nav>
-${logo("big")}<div class="fb"><span>BLACKCODE © ${new Date().getFullYear()}</span><a class="mailx" dir="ltr" href="mailto:${d.email}">${d.email}</a>${out(d.whatsapp && `https://wa.me/${d.whatsapp}`, "", ["WhatsApp", "واتساب"])}${out(d.linkedin, "t.footer.11", ["LinkedIn", "لينكدإن"])}${out(d.facebook, "t.footer.12", ["Facebook", "فيسبوك"])}${el("span", "t.header.7", ["Cairo, Riyadh", "القاهرة، الرياض"])}</div></div></footer>`;
+${logo("big")}<div class="fb"><span>BLACKCODE © ${new Date().getFullYear()}</span><a class="mailx" dir="ltr" href="mailto:${d.email}">${d.email}</a>${out(d.whatsapp && `https://wa.me/${d.whatsapp}`, "", ["WhatsApp", "واتساب"])}${out(d.linkedin, "t.footer.11", ["LinkedIn", "لينكدإن"])}${out(d.facebook, "t.footer.12", ["Facebook", "فيسبوك"])}${el("span", "t.header.7", ["Cairo, Riyadh", "القاهرة، الرياض"])}${el("a", "", ["Privacy", "الخصوصية"], 'href="/privacy"')}</div></div></footer>`;
 };
 
 /** The closing invitation of the inner pages. */
