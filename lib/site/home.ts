@@ -17,19 +17,6 @@ function questions(d: SiteData) {
   return ids.filter((i) => !hide?.["q." + i]).map((i) => { const [q, a, qAr, aAr] = QUESTIONS[+i] ?? ["", "", "", ""]; return `<details name="q">${el("summary", `q.${i}.0`, [q, qAr])}${el("p", `q.${i}.1`, [a, aAr])}</details>` }).join("");
 }
 
-/* ---- what the headline names, being built beside it: a website on one side, a system on the other, and the app is the phone between them ---- */
-/** A piece of a drawing: how it arrives and its paint (l: a line drawn along, b: a bar that rises, p: a panel that settles; f: ink, t: tint, hot: accent), then its place in percent. */
-type Piece = [kind: string, x: number, y: number, w: number, h: number];
-const SITE: Piece[][] = [
-  [["l f", 6, 20, 38, 6], ["l f", 6, 30, 27, 6], ["l", 6, 42, 32, 2.4], ["p hot", 6, 50, 16, 8], ["p t", 54, 19, 40, 39], ["p", 6, 67, 27, 25], ["p", 36.5, 67, 27, 25], ["p", 67, 67, 27, 25]],
-  [["p t", 6, 18, 88, 18], ["p", 6, 43, 20, 30], ["p", 28.7, 43, 20, 30], ["p", 51.3, 43, 20, 30], ["p", 74, 43, 20, 30], ["l f", 6, 78, 13, 3], ["l f", 28.7, 78, 13, 3], ["l f", 51.3, 78, 13, 3], ["p hot", 74, 78, 20, 9]],
-];
-const SYSTEM: Piece[][] = [
-  [["p", 24, 19, 21, 17], ["p t", 48.5, 19, 21, 17], ["p", 73, 19, 21, 17], ["b f", 26, 66, 5, 25], ["b f", 34, 57, 5, 34], ["b f", 42, 62, 5, 29], ["b hot", 50, 46, 5, 45], ["b f", 58, 54, 5, 37], ["l", 73, 48, 21, 2.4], ["l", 73, 60, 16, 2.4], ["l", 73, 72, 19, 2.4]],
-  [["p", 24, 19, 70, 14], ["p", 24, 38, 70, 14], ["p t", 24, 57, 70, 14], ["p", 24, 76, 70, 14], ["l f", 28, 24.5, 22, 3], ["l f", 28, 43.5, 28, 3], ["l f", 28, 62.5, 18, 3], ["l f", 28, 81.5, 25, 3], ["p hot", 82, 61, 8, 6]],
-];
-const drawing = (pages: Piece[][], fixed = "") => `<div class="wf"><b></b>${fixed}${pages.map((P, i) => `<div class="pg0">${P.map(([k, x, y, w, h], n) => `<i class="${k}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--i:${n}"></i>`).join("")}</div>`).join("")}</div>`;
-
 /* ---- the first scene: screens fan out, gather into one phone, and the phone carries up to four projects ---- */
 const tall = (c: Case) => pictures(c).filter((f) => !isWide(f)), wide = (c: Case) => pictures(c).filter(isWide);
 /** What the phone shows for a project. The ones with phone screens come first, so the page opens on one. One with wide screens only shows them one above the other. */
@@ -56,7 +43,7 @@ function scenes(d: SiteData) {
   }).join("");
   const words = C.map((c, i) => `<div ${m(i === N - 1 ? "stay" : "txt", u(at(i)), i === N - 1 ? 101 : u(at(i) + 21), "pt", `--k2:${tones(c).deep}`)}>${el("p", `p.${c.s}.t`, type(c), 'class="kd"')}${el("h2", `p.${c.s}.n`, name(c))}${el("p", `p.${c.s}.d`, about(c), 'class="ds"')}<div class="tm">${ruler(ticks(c))}${el("b", `p.${c.s}.tm`, time(c))}</div>${el("a", "t.works.6", ["See the project", "شاهد المشروع"], `class="btn" href="${work(c)}"`)}</div>`).join("");
   return `<section class="sc" id="top" style="--len:${(N ? total / 101 : 0).toFixed(3)}">${N ? '<span class="anc" id="works"></span>' : ""}<div class="pin">${tint}
-<div ${moves("join", 0, 9, "mk k1")} aria-hidden="true">${drawing(SITE)}</div><div ${moves("join", 0, 9, "mk k2")} aria-hidden="true">${drawing(SYSTEM, "<u></u>")}</div>
+<canvas ${moves("thin", 0, 9, "thr")} aria-hidden="true"></canvas>
 <div ${moves("leave", 0, 9, "hx")}>${el("h1", "t.top.1", ["We build the sites, apps and systems your business runs on.", "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك."])}${el("p", "t.top.2", ["A software agency in Cairo and Riyadh. We take your idea from the first question to launch, and stay after it.", "وكالة برمجيات في القاهرة والرياض. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده."], 'class="lead"')}<div class="act">${el("a", "t.top.3", ["Start a project", "ابدأ مشروعك"], 'class="btn" href="/#contact"')}${el("a", "t.top.4", ["See the work", "شاهد أعمالنا"], `class="u" href="${N ? "/#works" : "/projects"}"`)}</div></div>
 <div class="fan" aria-hidden="true">${flying}${sides}${lead ? `<div ${moves("settle", 0, 13, "dv")}><div class="un">${phone(screens || screen(d, lead, true))}</div></div>` : ""}</div>
 <div class="pts">${words}</div>${N ? `<div ${m("fill", u(13), 100, "pg")} aria-hidden="true"></div>` : ""}</div></section>`;
