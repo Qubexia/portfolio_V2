@@ -4,8 +4,8 @@ import type { Pair } from "./site/types";
 
 export const SITE = "https://www.black-code.tech";
 export const AGENCY: Pair = [
-  "A software agency in Cairo and Riyadh. We design and build websites, mobile apps, online stores and business systems, from the first question to launch and after it.",
-  "وكالة برمجيات في القاهرة والرياض. نصمم ونبرمج المواقع وتطبيقات الموبايل والمتاجر الإلكترونية وأنظمة الشركات، من أول سؤال حتى الإطلاق وبعده.",
+  "A software company in Cairo. We build websites, mobile apps, online stores and business systems for clients in Saudi Arabia, Yemen and beyond.",
+  "شركة برمجيات في القاهرة. نصمم ونبرمج المواقع وتطبيقات الموبايل والمتاجر الإلكترونية وأنظمة الشركات لعملاء في السعودية واليمن ودول أخرى.",
 ];
 
 /** The addresses of a page in both languages, as search engines ask for them. */

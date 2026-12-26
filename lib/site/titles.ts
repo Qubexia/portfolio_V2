@@ -12,8 +12,8 @@ const SERVICE: Record<string, Pair> = {
   cloud: ["Deployment, monitoring and support", "نشر المواقع والتطبيقات ودعمها بعد الإطلاق"],
 };
 export const homeTitle = (d: SiteData): Pair => [
-  d.o.seo?.title?.[0] || "BLACKCODE | Web, app and software development, Cairo and Riyadh",
-  d.o.seo?.title?.[1] || "BLACKCODE | برمجة مواقع وتطبيقات وأنظمة في القاهرة والرياض",
+  d.o.seo?.title?.[0] || "BLACKCODE | Web, app and software development company in Cairo",
+  d.o.seo?.title?.[1] || "BLACKCODE | شركة برمجة مواقع وتطبيقات وأنظمة في القاهرة",
 ];
 export const projectsTitle = by(["Websites, apps and systems we built", "مشاريعنا: مواقع وتطبيقات وأنظمة"]);
 export const privacyTitle = by(["Privacy", "الخصوصية"]);

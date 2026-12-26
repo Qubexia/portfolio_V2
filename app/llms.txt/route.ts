@@ -15,7 +15,7 @@ ${AGENCY[1]}
 
 - Website: ${SITE} (English), ${SITE}/ar (Arabic)
 - Email: ${f.company.email}${f.company.whatsapp ? `\n- WhatsApp: +${f.company.whatsapp}` : ""}
-- Cities: ${f.company.cities}
+- Based in: ${f.company.cities}, Egypt. Clients in Saudi Arabia, Yemen and other countries
 - Every page exists in Arabic at the same address under /ar
 
 ## Services

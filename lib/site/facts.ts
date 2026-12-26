@@ -16,7 +16,7 @@ export function facts(o: Overlay) {
   const d = siteData(o), texts = Object.fromEntries(Object.entries(both(o)).map(([k, [en]]) => [k, en]));
   const two = (p: string[]) => p.map(plain), group = (letter: string) => [...new Set(Object.keys(texts).filter((k) => k[0] === letter).map((k) => k.split(".")[1]))];
   return {
-    company: { name: "BLACKCODE", what: texts["t.top.2"], cities: "Cairo, Riyadh", email: plain(d.email), whatsapp: d.whatsapp || undefined },
+    company: { name: "BLACKCODE", what: texts["t.top.2"], cities: "Cairo", email: plain(d.email), whatsapp: d.whatsapp || undefined },
     services: d.services.filter((s) => !o.hide?.["s." + s.s]).map((s) => ({ id: s.s, name: two(s.n), about: plain(s.d[0]), you_get: s.g.map(([t]) => plain(t[0])) })),
     projects: d.cases.map((c) => ({ id: c.s, name: two([c.n, c.ar.n]), type: plain(c.t), about: plain(c.d), we_did: plain(c.did), runs_on: plain(c.on), took: plain(c.tm), built_with: plain(c.k) })),
     questions: group("q").map((i) => ({ q: texts[`q.${i}.0`], a: texts[`q.${i}.1`] })),

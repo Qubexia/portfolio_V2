@@ -13,7 +13,7 @@ export function ld(d: SiteData, view: View, lang: Lang, about: Pair) {
   const agency = {
     "@type": "Organization", ...ORG, name: "BLACKCODE", url: SITE, logo: SITE + "/icon.png", image: SITE + "/share.jpg", description: about[i], email: plain(d.email),
     ...(d.whatsapp && { telephone: "+" + d.whatsapp }),
-    address: [["Cairo", "EG"], ["Riyadh", "SA"]].map(([addressLocality, addressCountry]) => ({ "@type": "PostalAddress", addressLocality, addressCountry })),
+    address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" }, areaServed: ["Egypt", "Saudi Arabia", "Yemen"],
     knowsLanguage: ["ar", "en"], sameAs: [d.linkedin, d.facebook].filter(Boolean).map(plain),
     makesOffer: d.services.filter((s) => !d.o.hide?.["s." + s.s]).map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: t(s.n), url: url("/services/" + s.s) } })),
   };

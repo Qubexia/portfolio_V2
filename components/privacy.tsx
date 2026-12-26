@@ -36,7 +36,7 @@ export default function Privacy({ lang }: { lang: Lang }) {
     <main className="rvp prv">
       <header><a className="logo" href={inLang("/", lang)} aria-label="BLACKCODE"><i /><b /></a><Turn lang={lang} /></header>
       <h1>{two(["Your privacy", "خصوصيتك"])}</h1>
-      <p>{two(["BLACKCODE is a software agency in Cairo and Riyadh. This is what our site collects, and why.", "BLACKCODE وكالة برمجيات في القاهرة والرياض. هذا ما يجمعه موقعنا، ولماذا."])}</p>
+      <p>{two(["BLACKCODE is a software company in Cairo. This is what our site collects, and why.", "BLACKCODE شركة برمجيات في القاهرة. هذا ما يجمعه موقعنا، ولماذا."])}</p>
       {PARTS.map(([title, texts]) => <section key={title[0]}><h2>{two(title)}</h2>{texts.map((t) => <p key={t[0]}>{two(t)}</p>)}</section>)}
       <p>{two(["Write to us at", "راسلنا على"])} <a className="u" dir="ltr" href="mailto:info@black-code.tech">info@black-code.tech</a></p>
       <small>{two(DATE)}</small>

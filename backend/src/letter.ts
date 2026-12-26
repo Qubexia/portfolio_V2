@@ -4,8 +4,8 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const PAPER = "#f4f0e7", SHEET = "#fffdf8", INK = "#1a1816", DIM = "#635c51", SEAL = "#c63a22";
 const SANS = "'Segoe UI',Tahoma,Arial,sans-serif", SERIF = "Georgia,'Times New Roman',serif";
 const WORDS = {
-  ar: { subject: "طلبك من BLACKCODE", team: "فريق BLACKCODE", answer: "للرد علينا، أجب على هذه الرسالة مباشرة.", line: "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك.", place: "القاهرة والرياض وعن بُعد" },
-  en: { subject: "Your request to BLACKCODE", team: "The BLACKCODE team", answer: "To answer us, just reply to this email.", line: "We build the sites, apps and systems your business runs on.", place: "Cairo, Riyadh and remote" },
+  ar: { subject: "طلبك من BLACKCODE", team: "فريق BLACKCODE", answer: "للرد علينا، أجب على هذه الرسالة مباشرة.", line: "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك.", place: "القاهرة، مصر" },
+  en: { subject: "Your request to BLACKCODE", team: "The BLACKCODE team", answer: "To answer us, just reply to this email.", line: "We build the sites, apps and systems your business runs on.", place: "Cairo, Egypt" },
 };
 
 const arabic = (text: string) => /[\u0590-\u08ff]/.test(text.match(/\p{L}/u)?.[0] ?? "");
