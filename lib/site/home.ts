@@ -8,7 +8,7 @@ const QUESTIONS: [string, string, string, string][] = [
   ["How much does a project cost?", "It depends on the scope, so we do not publish one number for everyone. Send the request below and we reply with questions first, then a clear quote.", "كم يكلّف المشروع؟", "حسب نطاق العمل، لذلك لا ننشر رقمًا واحدًا للجميع. أرسل الطلب بالأسفل، نردّ بأسئلة أولًا ثم بعرض سعر واضح."],
   ["How long will it take?", "Our own projects ran from 5 weeks for a focused app to 8 months for a full mobility platform. The request form shows how long similar projects took.", "كم يستغرق؟", "مشاريعنا امتدت من 5 أسابيع لتطبيق محدد إلى 8 أشهر لمنصة تنقّل كاملة. نموذج الطلب يعرض لك كم أخذت مشاريع مشابهة."],
   ["How do I follow the work?", "Weekly sprints with a live preview. You see the product as it is built, not at the end.", "كيف أتابع العمل؟", "دورات عمل أسبوعية بمعاينة مباشرة. ترى المنتج وهو يُبنى، لا في النهاية."],
-  ["Who will I be talking to?", "The two people who design and write your product. There is no account manager in between.", "مع من سأتحدث؟", "مع الشخصين اللذين يصمّمان منتجك ويكتبانه. لا يوجد وسيط بينكم."],
+  ["Who will I be talking to?", "The team that designs and writes your product. There is no account manager in between.", "مع من سأتحدث؟", "مع الفريق الذي يصمّم منتجك ويكتبه. لا يوجد وسيط بينكم."],
   ["Do you work in Arabic?", "Yes, with you and in the product. Most of our recent apps were designed right to left from the first screen.", "هل تعملون بالعربية؟", "نعم، معك وداخل المنتج. معظم تطبيقاتنا الأخيرة صُمّمت من اليمين لليسار من أول شاشة."],
   ["What happens after launch?", "We stay: monitoring, fixes and new features. You can also hand us a product someone else built.", "ماذا بعد الإطلاق؟", "نبقى معك: مراقبة وإصلاح ومزايا جديدة. ويمكنك تسليمنا منتجًا بناه غيرنا."],
 ];
@@ -92,7 +92,7 @@ function skyline(d: SiteData) {
 }
 
 const WHY: [Pair, Pair][] = [
-  [["The person who answers writes the code", "من يردّ عليك هو من يكتب الكود"], ["There are two of us, and no layers. One builds the screens and apps, the other the servers and data.", "نحن اثنان دون وسطاء. أحدنا يبني الشاشات والتطبيقات، والآخر الخوادم والبيانات."]],
+  [["The person who answers writes the code", "من يردّ عليك هو من يكتب الكود"], ["You deal with the development team directly, with no layers, from the screens to the servers and data.", "تتعامل مع فريق التطوير مباشرة، دون وسطاء، من الشاشات والتطبيقات إلى الخوادم والبيانات."]],
   [["You see it every week", "تراه كل أسبوع"], ["Weekly sprints with a live preview. You can change your mind while it is still cheap.", "دورات عمل أسبوعية بمعاينة مباشرة. يمكنك تغيير رأيك والتغيير لا يزال سهلًا."]],
   [["Arabic from the first screen", "العربية من أول شاشة"], ["Right to left is how we design, not a flip at the end. English comes with it.", "نصمّم من اليمين لليسار من البداية، لا كنسخة معكوسة في النهاية. والإنجليزية معها."]],
   [["On time, then we stay", "في الموعد، ثم نبقى"], ["After launch we monitor, fix and keep building.", "بعد الإطلاق نراقب ونصلح ونواصل البناء."]],
