@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: false,
+    // Two root layouts, one per language, leave the missing page without one (app/global-not-found.tsx).
+    globalNotFound: true,
   },
 };
 

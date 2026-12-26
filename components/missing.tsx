@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
 import Language from "@/components/language";
 
-export const metadata: Metadata = { title: "Missing page, BLACKCODE" };
-
-export default function NotFound() {
+export default function Missing() {
   return (
     <main className="in none">
       <Language />

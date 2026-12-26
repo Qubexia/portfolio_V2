@@ -2,12 +2,18 @@
 import { siteData } from "./data";
 import { homeHtml } from "./home";
 import { type Overlay, plain } from "./overlay";
+import type { Pair } from "./types";
+
+/** The texts of the home page as visitors see them, by key, in both languages. */
+export function both(o: Overlay) {
+  const d = siteData(o), T: Record<string, Pair> = {}, clean = (s: string) => plain(s).replace(/\s+/g, " ").trim();
+  const home = homeHtml({ ...siteData(o, { keep: true }), o: d.o });
+  for (const [, tag, attrs, k, more, en] of home.matchAll(/<(\w+)((?:\s+[\w-]+(?:="[^"]*")?)*?) data-k="([tdq]\.[\w.-]+)"((?:\s+[\w-]+(?:="[^"]*")?)*)>([\s\S]*?)<\/\1>/g)) if (tag && !/ hidden/.test(attrs + more)) T[k] ??= [clean(en), clean(plain(/ data-ar="([^"]*)"/.exec(attrs + more)?.[1] ?? ""))];
+  return T;
+}
 
 export function facts(o: Overlay) {
-  const d = siteData(o), texts: Record<string, string> = {};
-  /* the texts of the home page as visitors see them, by key */
-  const home = homeHtml({ ...siteData(o, { keep: true }), o: d.o });
-  for (const [, tag, attrs, k, more, en] of home.matchAll(/<(\w+)((?:\s+[\w-]+(?:="[^"]*")?)*?) data-k="([tdq]\.[\w.-]+)"((?:\s+[\w-]+(?:="[^"]*")?)*)>([\s\S]*?)<\/\1>/g)) if (tag && !/ hidden/.test(attrs + more)) texts[k] ??= plain(en);
+  const d = siteData(o), texts = Object.fromEntries(Object.entries(both(o)).map(([k, [en]]) => [k, en]));
   const two = (p: string[]) => p.map(plain), group = (letter: string) => [...new Set(Object.keys(texts).filter((k) => k[0] === letter).map((k) => k.split(".")[1]))];
   return {
     company: { name: "BLACKCODE", what: texts["t.top.2"], cities: "Cairo, Riyadh", email: plain(d.email), whatsapp: d.whatsapp || undefined },

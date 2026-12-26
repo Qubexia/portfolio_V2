@@ -1,12 +1,10 @@
 "use client";
 
+import { inLang, type Lang } from "@/lib/site/lang";
+
 /** The language button of a page that stands alone, outside the engine. */
-export default function Turn() {
-  const turn = () => {
-    const h = document.documentElement;
-    h.lang = h.lang === "ar" ? "en" : "ar";
-    h.dir = h.lang === "ar" ? "rtl" : "ltr";
-    try { localStorage.setItem("bc-lang", h.lang) } catch {}
-  };
-  return <button className="lang" type="button" onClick={turn}><span className="e" lang="ar">عربي</span><span className="a" lang="en">EN</span></button>;
+export default function Turn({ lang }: { lang: Lang }) {
+  const to = lang === "ar" ? "en" : "ar";
+  const turn = () => { try { localStorage.setItem("bc-lang", to) } catch {} location.replace(inLang(location.pathname, to)) };
+  return <button className="lang" type="button" lang={to} onClick={turn}>{to === "ar" ? "عربي" : "EN"}</button>;
 }

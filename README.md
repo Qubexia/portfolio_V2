@@ -54,6 +54,7 @@ The assistant answers from the site's content with its own rules. With `ANTHROPI
 - `lib/site/engine` — what runs in the browser: `pages.js` (moving between pages), `scroll.js` and `reveal.js` (motion), `skyline.js` (the timeline), `wall.js` (the projects page), `form.js`, `reviews.js`, `nav.js`, `lang.js`, `bot.js` (assistant), `preview.js` (the page inside the dashboard).
 - Both languages are in the page, as `.e` and `.a` spans written by `bilingual()` in `overlay.ts`; the style sheet shows one of them.
 - A scene is a tall `.sc` section with a `.pin` that stays on screen. Its parts are `.m` elements with a keyframe name and the stretch of the scroll it plays over: `--k`, `--s` and `--e`. Browsers with scroll timelines run them in CSS (`html.tl`); in the others `scroll.js` drives the same keyframes (`html.nt`). With reduced motion, or the motion switch in the dashboard, everything stands still and readable.
+- Languages and search: English is at `/…` (`app/(en)`), Arabic at `/ar/…` (`app/(ar)/ar`), and each page's HTML holds one language. `lib/pages.tsx` makes both, `lib/site/titles.ts` the titles, `lib/seo.ts` the descriptions and language links, `lib/ld.ts` the structured data. `/llms.txt` and `/sitemap.xml` are made from the same content.
 - `app/site.css` — all styles. `public/img` — the logo and the original projects' pictures. Pictures are resized by `/_next/image`, uploads included.
 
 ## Running locally

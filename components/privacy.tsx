@@ -1,10 +1,11 @@
-import Language from "@/components/language";
 import Turn from "@/components/turn";
 import { page } from "@/lib/seo";
+import { inLang, type Lang } from "@/lib/site/lang";
+import { privacyTitle } from "@/lib/site/titles";
 import type { Pair } from "@/lib/site/types";
-import "../review/review.css";
+import "@/app/(en)/review/review.css";
 
-export const metadata = page("/privacy", ["Privacy, BLACKCODE", "الخصوصية، BLACKCODE"], ["What the BLACKCODE site collects, why, and how to have it removed.", "ما الذي يجمعه موقع BLACKCODE، ولماذا، وكيف تطلب حذفه."]);
+export const privacy = (lang: Lang) => page(lang, "/privacy", privacyTitle, ["What the BLACKCODE site collects, why, and how to have it removed.", "ما الذي يجمعه موقع BLACKCODE، ولماذا، وكيف تطلب حذفه."]);
 
 /* It says what the code does today. Whoever adds analytics, ads or a new form changes it first, with the date. */
 const DATE: Pair = ["Last updated: 25 December 2026", "آخر تحديث: 25 ديسمبر 2026"];
@@ -29,13 +30,11 @@ const PARTS: [Pair, Pair[]][] = [
     ["We keep your request as long as we need it to talk with you and work on your project. You can ask us at any time for a copy of your data, to correct it, or to delete it.", "نحتفظ بطلبك ما دمنا نحتاجه للتواصل معك والعمل على مشروعك. ويمكنك في أي وقت أن تطلب نسخة من بياناتك، أو تصحيحها، أو حذفها."],
   ]],
 ];
-const two = ([e, a]: Pair) => <><span className="e">{e}</span><span className="a">{a}</span></>;
-
-export default function Page() {
+export default function Privacy({ lang }: { lang: Lang }) {
+  const two = (t: Pair) => t[lang === "ar" ? 1 : 0];
   return (
     <main className="rvp prv">
-      <Language />
-      <header><a className="logo" href="/" aria-label="BLACKCODE"><i /><b /></a><Turn /></header>
+      <header><a className="logo" href={inLang("/", lang)} aria-label="BLACKCODE"><i /><b /></a><Turn lang={lang} /></header>
       <h1>{two(["Your privacy", "خصوصيتك"])}</h1>
       <p>{two(["BLACKCODE is a software agency in Cairo and Riyadh. This is what our site collects, and why.", "BLACKCODE وكالة برمجيات في القاهرة والرياض. هذا ما يجمعه موقعنا، ولماذا."])}</p>
       {PARTS.map(([title, texts]) => <section key={title[0]}><h2>{two(title)}</h2>{texts.map((t) => <p key={t[0]}>{two(t)}</p>)}</section>)}
