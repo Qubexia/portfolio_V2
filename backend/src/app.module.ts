@@ -8,6 +8,7 @@ import { MailboxService } from "./mailbox.service";
 import { PrismaService } from "./prisma.service";
 import { RevalidateService } from "./revalidate.service";
 import { UploadsController } from "./uploads.controller";
+import { VisitsService } from "./visits.service";
 
 @Module({
   imports: [
@@ -16,6 +17,6 @@ import { UploadsController } from "./uploads.controller";
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
   ],
   controllers: [AuthController, PublicController, DashboardController, UploadsController],
-  providers: [PrismaService, RevalidateService, MailService, MailboxService, AdminGuard],
+  providers: [PrismaService, RevalidateService, MailService, MailboxService, VisitsService, AdminGuard],
 })
 export class AppModule {}

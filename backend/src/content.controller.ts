@@ -1,10 +1,10 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, Query, Req, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { timingSafeEqual } from "crypto";
 import type { Request } from "express";
 import { AdminGuard } from "./auth";
-import { ConfDto, CopiedReviewDto, DraftDto, LeadDto, MissDto, NewLeadDto, NewReviewDto, PublishDto, ReplyDto, ReviewStateDto, SeenDto } from "./content.dto";
+import { ConfDto, CopiedReviewDto, DraftDto, HitDto, LeadDto, MissDto, NewLeadDto, NewReviewDto, PublishDto, ReplyDto, ReviewStateDto, SeenDto, StatsDto } from "./content.dto";
 import { type Answer, type Lead, Prisma, type Reply, type Review } from "./generated/prisma/client";
 import { subjectFor } from "./letter";
 import { MailError, MailService } from "./mail.service";
@@ -12,6 +12,7 @@ import { MailboxService } from "./mailbox.service";
 import { checkOverlay, type Overlay, publicView } from "./overlay";
 import { PrismaService } from "./prisma.service";
 import { RevalidateService } from "./revalidate.service";
+import { VisitsService } from "./visits.service";
 
 /** The dashboard counts time in milliseconds. */
 const lead = ({ at, sent, got, ...l }: Lead & { sent: Reply[]; got: Answer[] }) => ({ ...l, at: at.getTime(), got: got.map((a) => ({ id: a.id, at: a.at.getTime(), from: a.from, t: a.text, files: a.files, seen: a.seen })), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
@@ -25,21 +26,25 @@ const REVIEWS = 60;
 /** Reviews waiting for the team. Past this the form is closed, so nobody can fill the database with it. */
 const WAITING = 300;
 
+const fromSite = (req: Request) => {
+  const secret = process.env.REVALIDATE_SECRET, got = req.get("x-revalidate-secret") ?? "";
+  return !!secret && got.length === secret.length && timingSafeEqual(Buffer.from(got), Buffer.from(secret));
+};
+
 /** Visitors reach the API through the website, so they all come from one address.
     The website passes the visitor's own address, and proves it is the website with the shared secret. */
 @Injectable()
 export class VisitorGuard extends ThrottlerGuard {
   protected async getTracker(req: Request) {
-    const secret = process.env.REVALIDATE_SECRET, got = req.get("x-revalidate-secret") ?? "", ip = req.get("x-visitor-ip");
-    const site = !!secret && got.length === secret.length && timingSafeEqual(Buffer.from(got), Buffer.from(secret));
-    return site && ip ? ip : (req.ip ?? "");
+    const ip = req.get("x-visitor-ip");
+    return fromSite(req) && ip ? ip : (req.ip ?? "");
   }
 }
 
 @ApiTags("public")
 @Controller()
 export class PublicController {
-  constructor(private db: PrismaService) {}
+  constructor(private db: PrismaService, private visits: VisitsService) {}
 
   /** What the dashboard published, and the approved reviews. An empty object means the original content. */
   @Get("content")
@@ -72,6 +77,17 @@ export class PublicController {
     return { ok: true };
   }
 
+  /** A visit, counted without knowing who it is. Only the website may send it. Limited to 60 a minute per visitor. */
+  @Post("hits")
+  @HttpCode(200)
+  @UseGuards(VisitorGuard)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  async hit(@Body() body: HitDto, @Req() req: Request) {
+    if (!fromSite(req)) throw new ForbiddenException();
+    await this.visits.add(body, { ip: req.get("x-visitor-ip") ?? "", ua: req.get("x-visitor-ua") ?? "", cc: req.get("x-visitor-country") ?? "" });
+    return { ok: true };
+  }
+
   /** A question the assistant had no answer for. Limited to 10 a minute per visitor. */
   @Post("misses")
   @UseGuards(VisitorGuard)
@@ -90,7 +106,7 @@ export class PublicController {
 @UseGuards(AdminGuard)
 @Controller()
 export class DashboardController {
-  constructor(private db: PrismaService, private site: RevalidateService, private mail: MailService, private box: MailboxService) {}
+  constructor(private db: PrismaService, private site: RevalidateService, private mail: MailService, private box: MailboxService, private visits: VisitsService) {}
 
   /** Everything the dashboard needs to open, in one call. Versions come without their content. */
   @Get("state")
@@ -109,6 +125,12 @@ export class DashboardController {
   async inbox() {
     const [leads, misses, reviews] = await Promise.all([this.db.lead.findMany({ orderBy: { at: "desc" }, include: withSent }), this.db.miss.findMany({ orderBy: { at: "desc" } }), this.db.review.findMany({ orderBy: { at: "desc" } })]);
     return { leads: leads.map(lead), mailbox: this.box.state, misses: misses.map((m) => m.q), reviews: reviews.map(review) };
+  }
+
+  /** Visits to the website over the last 7, 30 or 90 days. */
+  @Get("stats")
+  stats(@Query() { days }: StatsDto) {
+    return this.visits.stats(days);
   }
 
   /** Saves the draft. The website does not change. */

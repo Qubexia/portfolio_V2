@@ -24,7 +24,7 @@ const classes = `h.classList.add("js",window.CSS&&CSS.supports("animation-timeli
    Pages without an Arabic address (a review, the dashboard's preview, a missing page) change their language in place. */
 const boot = {
   ar: `(function(){var h=document.documentElement;${classes}})();`,
-  en: `(function(){var h=document.documentElement,p=location.pathname,l;try{l=localStorage.getItem("bc-lang")}catch(e){}if(l!=="ar"&&l!=="en")l=/^ar\\b/i.test(navigator.language||"")?"ar":"en";if(l==="ar"&&/^\\/($|projects\\/?$|privacy\\/?$|work\\/|services\\/)/.test(p))return location.replace("/ar"+(p==="/"?"":p)+location.search+location.hash);h.lang=l;h.dir=l==="ar"?"rtl":"ltr";${classes}})();`,
+  en: `(function(){var h=document.documentElement,p=location.pathname,l;try{l=localStorage.getItem("bc-lang")}catch(e){}if(l!=="ar"&&l!=="en")l=/^ar\\b/i.test(navigator.language||"")?"ar":"en";if(l==="ar"&&/^\\/($|projects\\/?$|privacy\\/?$|work\\/|services\\/)/.test(p)){try{sessionStorage.setItem("bc-from",document.referrer)}catch(e){}return location.replace("/ar"+(p==="/"?"":p)+location.search+location.hash)}h.lang=l;h.dir=l==="ar"?"rtl":"ltr";${classes}})();`,
 };
 
 /** The document around every page. */

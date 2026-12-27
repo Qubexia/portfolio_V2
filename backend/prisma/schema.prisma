@@ -128,3 +128,28 @@ model Miss {
   q  String   @id
   at DateTime @default(now())
 }
+
+/// One thing a visitor did on the website. It says nothing about who they are: see src/visits.service.ts.
+model Hit {
+  id   Int      @id @default(autoincrement())
+  at   DateTime @default(now())
+  /// The day in Cairo, YYYY-MM-DD
+  day  String
+  /// The same visitor on the same day, and unknown the day after.
+  who  String
+  /// view (opened a page), act (did something, named in a), stay (n seconds on the page)
+  k    String
+  /// The page without its language: /, /projects, /work/evo
+  p    String
+  a    String   @default("")
+  n    Int      @default(0)
+  /// Where they came from: facebook, google, example.com. Only on the first page.
+  src  String   @default("")
+  /// Two letters
+  cc   String   @default("")
+  /// phone or desk
+  dev  String
+  lang String
+
+  @@index([day, who])
+}

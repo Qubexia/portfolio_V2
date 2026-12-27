@@ -25,12 +25,12 @@ export const getSite = async () => siteData(await getOverlay(), { inbox: !!api()
 export const visitor = (req: Request) => req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 
 /** Passes a visitor's message to the API, which counts messages by the visitor's address. */
-export async function toInbox(path: "leads" | "misses" | "reviews", req: Request) {
+export async function toInbox(path: "leads" | "misses" | "reviews" | "hits", req: Request, more: Record<string, string> = {}) {
   if (!api()) return Response.json({ ok: false }, { status: 404 });
   const body = await req.text();
   if (body.length > 200_000) return Response.json({ ok: false }, { status: 413 });
   try {
-    const r = await fetch(`${api()}/api/${path}`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", "x-visitor-ip": visitor(req), "x-revalidate-secret": process.env.REVALIDATE_SECRET ?? "" }, body });
+    const r = await fetch(`${api()}/api/${path}`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", "x-visitor-ip": visitor(req), "x-revalidate-secret": process.env.REVALIDATE_SECRET ?? "", ...more }, body });
     if (!r.ok) console.error(`Inbox (${path}) answered ${r.status}`);
     return Response.json({ ok: r.ok }, { status: r.ok ? 200 : r.status < 500 ? r.status : 502 });
   } catch (e) {

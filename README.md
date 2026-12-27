@@ -34,6 +34,14 @@ The original content, in English and Arabic, is in [`lib/site/data`](lib/site/da
 
 With `API_URL` set, the form and the assistant send requests to the dashboard's inbox, and the questions the assistant could not answer go to its page. They pass through the website's server (`/api/lead`, `/api/miss`), which adds the visitor's address so the API can limit each visitor. Without `API_URL` the form opens an email.
 
+### Visits
+
+The site counts its own visits (`lib/site/engine/count.js` → `/api/count` → `backend/src/visits.service.ts`) and the dashboard shows them under "الزيارات": visitors, pages, projects, where they came from and what they did. There are no cookies and no outside service. A visitor is a hash made with a random word that changes every day, so the same person on another day counts again. Rows are deleted after 13 months.
+
+- A browser that opened the dashboard is not counted, nor are known robots.
+- Whatever is added to the count goes on the privacy page first (`components/privacy.tsx`).
+- `npm run test:visits` in `backend/` checks it, on an empty database only.
+
 ### Client reviews
 
 Send past clients the link `/review` (it stays out of search). What they write waits in the dashboard under "آراء العملاء" and is on the website only after someone approves it there. The section is not on the page while there is no approved review.

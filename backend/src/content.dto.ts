@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { Allow, ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from "class-validator";
+import { Allow, ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from "class-validator";
 import type { Overlay } from "./overlay";
 
 export class DraftDto {
@@ -106,6 +106,25 @@ export class ReplyDto {
   /** Made once for each reply. The same key never sends twice. */
   @IsUUID() key: string;
   @IsString() @Matches(/\S/) @MaxLength(8000) text: string;
+}
+
+/** What a visitor did on the website. No name, no address, no text they wrote. */
+export class HitDto {
+  @IsIn(["view", "act", "stay"]) k: "view" | "act" | "stay";
+  /** The page without its language. */
+  @Matches(/^\/(projects|(work|services)\/[\w-]{1,80})?$/) p: string;
+  @IsIn(["ar", "en"]) lang: "ar" | "en";
+  /** The page before the website, and the name in ?utm_source. */
+  @IsOptional() @IsString() @MaxLength(2000) from?: string;
+  @IsOptional() @IsString() @MaxLength(60) tag?: string;
+  /** live (opened a project's own site), chat, form (began to fill it), lead (sent it), whatsapp, mail, social */
+  @IsOptional() @IsIn(["live", "chat", "form", "lead", "whatsapp", "mail", "social"]) a?: string;
+  /** Seconds the page was on the screen. */
+  @IsOptional() @IsInt() @Min(1) @Max(1800) n?: number;
+}
+
+export class StatsDto {
+  @IsOptional() @Type(() => Number) @IsIn([7, 30, 90]) days: number = 30;
 }
 
 export class MissDto {
