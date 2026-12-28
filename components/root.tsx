@@ -4,6 +4,7 @@ import { Alexandria, Schibsted_Grotesk } from "next/font/google";
 import { AGENCY, SITE } from "@/lib/seo";
 import type { Lang } from "@/lib/site/lang";
 import "@/app/site.css";
+import "@/app/studio.css";
 
 // No fallback metrics: the generated fallback fonts carry Arabic letters and would be used before Alexandria.
 const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--schibsted", display: "swap", adjustFontFallback: false });
