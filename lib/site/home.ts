@@ -1,4 +1,4 @@
-import { artwork } from "./studio";
+import { artwork, studioArt, serviceDevice, serviceLines } from "./studio";
 /* The agency page: a first scene that carries the chosen projects, then the sections in the order the dashboard keeps. */
 import { dress, htm, isPair } from "./overlay";
 import { about, browser, el, footer, isWide, label, m, name, off, phone, pic, pictures, reviews, ruler, ticks, time, tones, two, type, work } from "./parts";
@@ -50,11 +50,7 @@ function scenes(d: SiteData) {
   const moves = (k: string, s: number, e: number, cls = "", style = "") => (N ? m(k, u(s), u(e), cls, style) : `class="${cls}" style="${style}"`);
   const tint = C.map((c, i) => `<div ${m("show", u(at(i) - 4), u(at(i) + 3), "tint", `--c:${tones(c).soft}`)}></div>`).join("");
   const flying = fan.map(({ c, n, z }) => `<div ${moves("gather", 0, 12, z > 2 ? "ap far" : "ap", `--n:${n};--m:${z}`)}><div class="un">${poster(d,c)}</div></div>`).join("");
-  const sides = C.map((c, i) => {
-    const T = tall(c), W = wide(c), [a, b] = T.length ? [T[1] ?? W[0], T[2] && !W.length ? T[2] : W.find((f) => f !== (T[1] ?? W[0])) ?? T[2]] : W, last = i === N - 1, k = last ? "passL" : "pass", s = at(i) - 3;
-    const one = (f: string | undefined, cl: string, s: number, e: number) => (f ? `<div ${m(k, u(s), last ? 101 : u(e), `sd ${cl}${isWide(f) ? " wide" : ""}`)}>${pic(d, f, isWide(f) ? 750 : 420)}</div>` : "");
-    return one(a, "s1", s, s + 28) + one(b, "s2", s + 4, s + 31);
-  }).join("");
+  const sets = C.map((c,i) => `<div ${m("show",u(at(i)-4),u(at(i)+3),"set",artwork(c).css)}><div class="landscape"><span class="bc-photo"></span></div><div class="plinth"></div></div>`).join("");
   const screens = C.map((c, i) => {
     const inner = i < N - 1 ? `<div ${m("lift", u(at(i + 1) - 4), u(at(i + 1) + 4), "lf")}>${screen(d, c, !i)}</div>` : `<div class="lf">${screen(d, c, !i)}</div>`;
     return `<div ${i ? m("slideup", u(at(i) - 4), u(at(i) + 4), "scr") : 'class="scr"'}>${inner}</div>`;
@@ -63,7 +59,7 @@ function scenes(d: SiteData) {
   return `<section class="sc" id="top" style="--len:${(N ? total / 101 : 0).toFixed(3)}">${N ? '<span class="anc" id="works"></span>' : ""}<div class="pin">${tint}
 <canvas ${moves("thin", 0, 9, "thr")} aria-hidden="true"></canvas>
 <div ${moves("leave", 0, 9, "hx")}>${el("h1", "t.top.1", ["We build the sites, apps and systems your business runs on.", "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك."])}${el("p", "t.top.2", ["A software company in Cairo, working with clients in Saudi Arabia, Yemen and beyond. We take your idea from the first question to launch, and stay after it.", "شركة برمجيات في القاهرة، وعملاؤنا في السعودية واليمن ودول أخرى. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده."], 'class="lead"')}<div class="act">${el("a", "t.top.3", ["Start a project", "ابدأ مشروعك"], 'class="btn" href="/#contact"')}${el("a", "t.top.4", ["See the work", "شاهد أعمالنا"], `class="u" href="${N ? "/#works" : "/projects"}"`)}</div></div>
-<div class="fan" aria-hidden="true">${flying}${sides}${lead ? `<div ${moves("settle", 0, 13, "dv")}><div class="un">${phone(screens + `<div ${moves("thin", 7, 13, "intro-cover")}>${poster(d,lead)}</div>`)}</div></div>` : ""}</div>
+<div class="fan" aria-hidden="true">${flying}${sets}${lead ? `<div ${moves("settle", 0, 13, "dv")}><div class="un">${phone(screens + `<div ${moves("thin", 7, 13, "intro-cover")}>${poster(d,lead)}</div>`)}</div></div>` : ""}</div>
 <div class="pts">${words}</div>${N ? `<div ${m("fill", u(13), 100, "pg")} aria-hidden="true"></div>` : ""}</div></section>`;
 }
 
@@ -72,19 +68,13 @@ function scenes(d: SiteData) {
 const PLAN = [[30, 86, 56, 56, 28], [424, 92, 48, 44, 10], [190, 176, 288, 36, 10], [270, 226, 208, 20, 8], [28, 276, 220, 470, 26], [262, 276, 220, 470, 26], [50, 400, 176, 130, 14], [284, 400, 176, 130, 14], [50, 664, 176, 56, 14], [284, 664, 176, 56, 14], [28, 770, 454, 118, 22], [28, 914, 130, 26, 8], [350, 914, 132, 26, 8], [40, 1002, 60, 60, 14], [150, 1002, 60, 60, 14], [262, 1002, 60, 60, 14], [372, 1002, 96, 60, 14]];
 const DRAWN = "vision1";
 const plan = () => `<svg class="wire" viewBox="0 0 508 1102" preserveAspectRatio="none">${PLAN.map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`).join("")}</svg>`;
-const note = (t: Pair) => `<p>${two(t)}</p>`;
-/** What plays beside a service, on the home page and on its own page. Its screens come from the projects shown. */
-export function demo(d: SiteData, id: string) {
-  const tagged = (kind: RegExp) => d.cases.filter((c) => kind.test(c.tg ?? "") || c.v), wides = tagged(/web/).flatMap((c) => wide(c).slice(0, 1)), phones = d.cases.flatMap((c) => tall(c).slice(0, 1)), w = (n: number) => wides[n % (wides.length || 1)], shown = (f: string | undefined, W: 420 | 750) => (f ? pic(d, f, W) : "");
-  const D: Record<string, () => string> = {
-    web: () => `<div class="d1">${browser(shown(w(0), 750))}${browser(shown(w(1), 750))}</div>`,
-    mobile: () => `<div class="d2"><div class="mp">${shown(phones[0], 420)}</div>${note(["Booking confirmed", "تم تأكيد الحجز"])}${note(["Payment received", "وصل الدفع"])}${note(["New message", "رسالة جديدة"])}</div>`,
-    systems: () => `<div class="d3">${browser(shown(w(2), 750))}${note(["Leave request approved", "تمت الموافقة على الإجازة"])}${note(["Attendance recorded", "تم تسجيل الحضور"])}</div>`,
-    design: () => `<div class="d4"><div class="mp">${shown(DRAWN, 420)}<div class="wv"><div>${plan()}</div></div></div></div>`,
-    api: () => `<div class="d5"><b>API</b>${([["Payments", "الدفع"], ["Maps", "الخرائط"], ["ERP", "ERP"], ["Tills", "نقاط البيع"], ["Alerts", "الإشعارات"], ["AI", "الذكاء الاصطناعي"]] as Pair[]).map((t, i) => `<span style="--r:${30 + i * 60}deg"><i></i><em>${two(t)}</em></span>`).join("")}</div>`,
-    cloud: () => `<div class="d6">${([["Build", "البناء"], ["Test", "الاختبار"], ["Release", "النشر"], ["Watch", "المراقبة"]] as Pair[]).map((t, i) => `<p style="--n:${i}"><b>${two(t)}</b><i></i><u></u></p>`).join("")}</div>`,
-  };
-  return `<div class="dm" aria-hidden="true">${D[id]()}</div>`;
+
+function demo(d:SiteData,id:string) {
+  const service=d.services.find(x=>x.s===id);
+  const cases=service?.p.flatMap(slug=>d.cases.filter(c=>c.s===slug))??[];
+  const media=cases.flatMap(c=>[...c.f.map(x=>x[2]),...pictures(c)]).filter(Boolean);
+  const file=id==="mobile"?media.find(f=>!isWide(f)):id==="web"||id==="systems"?media.find(isWide):undefined;
+  return `<div class="dm stage8" aria-hidden="true"><div class="art8">${file?serviceDevice(d,file):serviceLines(id)}</div></div>`;
 }
 export const GROUND: Record<string, string> = { web: "#F3DAD4", mobile: "#F6E7C9", systems: "#CFE3DA", design: "#DDD6EF", api: "#D2DFEB", cloud: "#E3E6DD" };
 const services = (d: SiteData) => Object.keys(GROUND).map((id) => {
@@ -105,7 +95,7 @@ function few(d: SiteData, L: Case[], want = 6) {
 }
 function skyline(d: SiteData) {
   const L = few(d, d.cases.filter(ticks).sort((a, b) => ticks(a) - ticks(b))), n = d.cases.length, all = L.length === n;
-  const column = (c: Case) => { const f = pictures(c)[0], { soft, mid } = tones(c), t = time(c); return `<li style="--n:${ticks(c)};--c:${mid}" data-g="${soft}"${f ? ` data-v="${f}"${isWide(f) ? " data-w" : ""}` : ""}><a href="${work(c)}"><span class="sr"><span class="n0">${two(name(c))}</span> <span class="t0">${two(type(c))}</span> <span class="tm0">${two([part(t[0]), part(t[1])])}</span></span></a>${f ? "" : `<span class="d0" hidden>${two(about(c))}</span>`}</li>` };
+  const column = (c: Case) => { const f = pictures(c)[0], { soft, mid } = tones(c), t = time(c); return `<li style="--n:${ticks(c)};--c:${mid}" data-g="${soft}"${f ? ` data-v="${f}"${isWide(f) ? " data-w" : ""}` : ""}><a href="${work(c)}"><span class="sr"><span class="n0">${two(name(c))}</span> <span class="t0">${two(type(c))}</span> <span class="tm0">${two([part(t[0]), part(t[1])])}</span></span></a><template>${studioArt(d,c)}</template>${f ? "" : `<span class="d0" hidden>${two(about(c))}</span>`}</li>` };
   return `<section class="sc" id="proof" style="--mx:${Math.max(32, ...L.map(ticks))}"><div class="pin"><div class="sbg"></div><div class="sbg"></div><div class="in sg">${el("h2", "t.proof.1", ["What we built, and how long it took", "ماذا بنينا، وكم استغرق"])}<p class="lead"><b class="num" data-to="${L.length}">${L.length}</b> ${el("span", "t.proof.2", [`${all ? "projects" : `of our ${n} projects`}, shortest first. One block is one week.`, `${all ? "مشاريع" : `من مشاريعنا الـ ${n}`}، من الأقصر إلى الأطول. كل مكعّب أسبوع.`])}</p><div aria-hidden="true"><p class="stm"></p><p class="snm"></p></div><div class="sac">${el("a", "t.works.6", ["See the project", "شاهد المشروع"], 'class="btn" id="sgo" href="/projects"')}${el("a", "t.proof.11", [`All ${n} projects`, `كل المشاريع الـ ${n}`], 'class="btn g" href="/projects"')}</div></div><div id="pv" aria-hidden="true"></div><canvas class="skc" aria-hidden="true"></canvas><ol class="sky" id="ix" style="--cols:${L.length}">${L.map(column).join("")}</ol></div></section>`;
 }
 
