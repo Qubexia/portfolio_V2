@@ -28,7 +28,7 @@ export function studioCase(d: SiteData,c: Case) {
   const word=(i:number):Pair=>[en[i],ar[i]];
   const fact=(i:number,key:string,value:Pair)=>`<div>${el("small",`w.case.${i}`,word(i))}${el("b",k(key),value)}</div>`;
   const main=pictures(c)[0];
-  const screen=(f:string,hero=false)=>`<button type="button" data-bc-zoom class="bc-screen ${isWide(f)?"bc-wide":""}" ${label(["Enlarge screen","تكبير الواجهة"])}>${pic(d,f,isWide(f)?1080:420,hero?'id="hero-shot" fetchpriority="high"':'loading="lazy"')}</button>`;
+  const screen=(f:string,hero=false)=>`<button type="button" data-bc-zoom class="bc-screen ${isWide(f)?"bc-wide":""}" ${label(["Enlarge screen","تكبير الواجهة"])}>${pic(d,f,isWide(f)?1080:420,hero?'id="hero-shot" fetchpriority="high"':'loading="lazy"')}${hero?"":`<small>${two(["Enlarge screen ⤢","تكبير الواجهة ⤢"])}</small>`}</button>`;
   const slides = c.f.map(([t,x,f],j)=>{
     const n=c.fk?.[j]??j;
     return {f, title:el("b",k(`f.${n}.0`),[t,c.ar.f[j][0]]),body:el("span",k(`f.${n}.1`),[x,c.ar.f[j][1]])};
@@ -50,7 +50,7 @@ export function studioCase(d: SiteData,c: Case) {
   ${slides.length?`<section class="bc-walk"><h2>${two(["Inside "+c.n,"داخل "+c.ar.n])}</h2>
   <div class="bc-controls">${turn(-1,["Previous","السابق"])}<span dir="ltr" aria-live="polite"><span data-bc-count>1</span> / ${slides.length}</span>${turn(1,["Next","التالي"])}</div>
   <div class="bc-stage"><div class="bc-steps">${slides.map((s,j)=>`<button type="button" data-bc-step="${j}" aria-pressed="${j===0}"><i>${String(j+1).padStart(2,"0")}</i>${s.title}${s.body}</button>`).join("")}</div>
-  <div class="bc-focus">${photo}${slides.map((s,j)=>`<div data-bc-slide="${j}"${j?" hidden":""}>${s.f?screen(s.f)+`<small>${two(["Enlarge screen ⤢","تكبير الواجهة ⤢"])}</small>`:s.title+s.body}</div>`).join("")}</div></div></section>`:""}
+  <div class="bc-focus">${photo}${slides.map((s,j)=>`<div data-bc-slide="${j}"${j?" hidden":""}>${s.f?screen(s.f):s.title+s.body}</div>`).join("")}</div></div></section>`:""}
   <dialog class="bc-light"><div>${turn(-1,["Previous","السابق"])}<button type="button" data-bc-close>${two(["Close ×","إغلاق ×"])}</button>${turn(1,["Next","التالي"])}</div><img alt=""></dialog>
   </div>`;
 }

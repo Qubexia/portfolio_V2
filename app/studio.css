@@ -75,7 +75,7 @@ html[lang] #proj .ph1 h1{font-size:clamp(50px,7vw,100px)!important}
 .bc-focus{border-radius:0;display:grid;align-items:center;min-height:520px;padding:24px 4% 54px;text-align:center;color:white}
 .bc-focus .bc-photo{opacity:.4;filter:blur(3px);width:115%;left:-7%}
 .bc-focus img{max-height:460px}
-.bc-focus small{position:absolute;bottom:12px;inset-inline:0;pointer-events:none}
+.bc-focus small{position:absolute;bottom:12px;inset-inline:0;pointer-events:auto;cursor:zoom-in}
 .bc-focus b{display:block;font-size:26px}
 .bc-next{max-width:700px;margin:40px auto 90px}
 .bc-next h2{margin-bottom:20px}
