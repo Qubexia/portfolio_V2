@@ -1,4 +1,4 @@
-import { studioArt } from "./studio";
+import { artwork } from "./studio";
 /* The agency page: a first scene that carries the chosen projects, then the sections in the order the dashboard keeps. */
 import { dress, htm, isPair } from "./overlay";
 import { about, browser, el, footer, isWide, label, m, name, off, phone, pic, pictures, reviews, ruler, ticks, time, tones, two, type, work } from "./parts";
@@ -18,22 +18,52 @@ function questions(d: SiteData) {
   return ids.filter((i) => !hide?.["q." + i]).map((i) => { const [q, a, qAr, aAr] = QUESTIONS[+i] ?? ["", "", "", ""]; return `<details name="q">${el("summary", `q.${i}.0`, [q, qAr])}${el("p", `q.${i}.1`, [a, aAr])}</details>` }).join("");
 }
 
-/* ---- the first scene: a portfolio triptych leads into the projects chosen on the dashboard ---- */
+/* ---- the first scene: screens fan out, gather into one phone, and the phone carries up to four projects ---- */
 const tall = (c: Case) => pictures(c).filter((f) => !isWide(f)), wide = (c: Case) => pictures(c).filter(isWide);
+/** What the phone shows for a project. The ones with phone screens come first, so the page opens on one. One with wide screens only shows them one above the other. */
+function screen(d: SiteData, c: Case, first: boolean) {
+  const [f] = tall(c), shot = `data-shot="${c.s}"${first ? ' fetchpriority="high"' : ' loading="lazy"'}`;
+  return f ? pic(d, f, 420, shot) : `<div class="stackd" style="background:${tones(c).deep}">${wide(c).slice(0, 3).map((f, i) => pic(d, f, 420, i ? 'loading="lazy"' : shot)).join("")}</div>`;
+}
+const captions: Record<string,Pair> = {
+  visionway: ["Book a seat between cities","احجز مقعدك بين المدن"],
+  kantic: ["Book tickets and passes","احجز تذاكر الترفيه"],
+  puresite: ["Book and track a car wash","احجز غسيل سيارتك وتابعه"],
+  earno: ["Explore investment opportunities","اكتشف فرص الاستثمار"],
+  realer: ["Manage rent and maintenance","أدر الإيجارات والصيانة"],
+  tabyan: ["Recite the Quran with feedback","سمّع القرآن وراجع أخطاءك"],
+  zakerly: ["Plan your study week","نظّم أسبوعك الدراسي"],
+  evo: ["Join live audio rooms","شارك في غرف صوتية"],
+  "done-store": ["Shop with local payments","تسوّق وادفع بمحفظتك"],
+  replink: ["Plan your clinic visits","رتّب زيارات العيادات"],
+  realestate: ["Find a home in Iraq","ابحث عن عقار في العراق"],
+};
+function poster(d: SiteData, c: Case) {
+  const f = tall(c)[0];
+  return `<div class="cover" style="${artwork(c).css}"><span class="bc-photo"></span>${el("b",`p.${c.s}.n`,name(c))}${el("small","",captions[c.s] || type(c))}${f?pic(d,f,420):""}</div>`;
+}
 function scenes(d: SiteData) {
   const chosen = d.cards.map((s) => d.cases.find((c) => c.s === s)!), C = [...chosen.filter((c) => tall(c).length), ...chosen.filter((c) => !tall(c).length)], N = C.length, total = 13 + 22 * N, u = (x: number) => (x / total) * 101, at = (i: number) => 13 + 22 * i;
-  const picks = ["visionway", "realer", "heat"].flatMap(slug => d.cases.filter(c => c.s===slug));
-  const front = [...picks, ...d.cases.filter(c=>!picks.includes(c))].slice(0,3);
-  const gallery = front.map((c,i)=>`<a class="bc-panel" href="${work(c)}">${studioArt(d,c,i===0)}<span class="bc-credit">${el("b",`p.${c.s}.n`,name(c))}${el("small",`p.${c.s}.t`,type(c))}</span></a>`).join("");
+  const others = d.cases.filter((c) => !C.includes(c) && tall(c).length), lead = C[0] ?? others.shift();
+  /* the ones nearest the middle come first; the outer two are off a phone's screen */
+  const fan = others.slice(0, 6).map((c, i) => ({ c, n: (Math.floor(i / 2) + 1) * (i % 2 ? 1 : -1), z: Math.floor(i / 2) + 1 })).reverse();
   const moves = (k: string, s: number, e: number, cls = "", style = "") => (N ? m(k, u(s), u(e), cls, style) : `class="${cls}" style="${style}"`);
   const tint = C.map((c, i) => `<div ${m("show", u(at(i) - 4), u(at(i) + 3), "tint", `--c:${tones(c).soft}`)}></div>`).join("");
-  const frames = C.map((c,i)=>`<div ${m(i === N - 1 ? "stay" : "txt",u(at(i)-2),i === N-1 ? 101 : u(at(i)+22),"bc-frame")}>${studioArt(d,c)}</div>`).join("");
+  const flying = fan.map(({ c, n, z }) => `<div ${moves("gather", 0, 12, z > 2 ? "ap far" : "ap", `--n:${n};--m:${z}`)}><div class="un">${poster(d,c)}</div></div>`).join("");
+  const sides = C.map((c, i) => {
+    const T = tall(c), W = wide(c), [a, b] = T.length ? [T[1] ?? W[0], T[2] && !W.length ? T[2] : W.find((f) => f !== (T[1] ?? W[0])) ?? T[2]] : W, last = i === N - 1, k = last ? "passL" : "pass", s = at(i) - 3;
+    const one = (f: string | undefined, cl: string, s: number, e: number) => (f ? `<div ${m(k, u(s), last ? 101 : u(e), `sd ${cl}${isWide(f) ? " wide" : ""}`)}>${pic(d, f, isWide(f) ? 750 : 420)}</div>` : "");
+    return one(a, "s1", s, s + 28) + one(b, "s2", s + 4, s + 31);
+  }).join("");
+  const screens = C.map((c, i) => {
+    const inner = i < N - 1 ? `<div ${m("lift", u(at(i + 1) - 4), u(at(i + 1) + 4), "lf")}>${screen(d, c, !i)}</div>` : `<div class="lf">${screen(d, c, !i)}</div>`;
+    return `<div ${i ? m("slideup", u(at(i) - 4), u(at(i) + 4), "scr") : 'class="scr"'}>${inner}</div>`;
+  }).join("");
   const words = C.map((c, i) => `<div ${m(i === N - 1 ? "stay" : "txt", u(at(i)), i === N - 1 ? 101 : u(at(i) + 21), "pt", `--k2:${tones(c).deep}`)}>${el("p", `p.${c.s}.t`, type(c), 'class="kd"')}${el("h2", `p.${c.s}.n`, name(c))}${el("p", `p.${c.s}.d`, about(c), 'class="ds"')}<div class="tm">${ruler(ticks(c))}${el("b", `p.${c.s}.tm`, time(c))}</div>${el("a", "t.works.6", ["See the project", "شاهد المشروع"], `class="btn" href="${work(c)}"`)}</div>`).join("");
   return `<section class="sc" id="top" style="--len:${(N ? total / 101 : 0).toFixed(3)}">${N ? '<span class="anc" id="works"></span>' : ""}<div class="pin">${tint}
 <canvas ${moves("thin", 0, 9, "thr")} aria-hidden="true"></canvas>
-<div ${moves("leave", 0, 12, "hx")}>${el("h1", "t.top.1", ["We build the sites, apps and systems your business runs on.", "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك."])}${el("p", "t.top.2", ["A software company in Cairo, working with clients in Saudi Arabia, Yemen and beyond. We take your idea from the first question to launch, and stay after it.", "شركة برمجيات في القاهرة، وعملاؤنا في السعودية واليمن ودول أخرى. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده."], 'class="lead"')}<div class="act">${el("a", "t.top.3", ["Start a project", "ابدأ مشروعك"], 'class="btn" href="/#contact"')}${el("a", "t.top.4", ["See the work", "شاهد أعمالنا"], `class="u" href="${N ? "/#works" : "/projects"}"`)}</div>
-<div class="bc-reel">${gallery}</div></div>
-<div class="bc-frames" aria-hidden="true">${frames}</div>
+<div ${moves("leave", 0, 9, "hx")}>${el("h1", "t.top.1", ["We build the sites, apps and systems your business runs on.", "نبني المواقع والتطبيقات والأنظمة التي يقوم عليها عملك."])}${el("p", "t.top.2", ["A software company in Cairo, working with clients in Saudi Arabia, Yemen and beyond. We take your idea from the first question to launch, and stay after it.", "شركة برمجيات في القاهرة، وعملاؤنا في السعودية واليمن ودول أخرى. نأخذ فكرتك من أول سؤال حتى الإطلاق، ونبقى معك بعده."], 'class="lead"')}<div class="act">${el("a", "t.top.3", ["Start a project", "ابدأ مشروعك"], 'class="btn" href="/#contact"')}${el("a", "t.top.4", ["See the work", "شاهد أعمالنا"], `class="u" href="${N ? "/#works" : "/projects"}"`)}</div></div>
+<div class="fan" aria-hidden="true">${flying}${sides}${lead ? `<div ${moves("settle", 0, 13, "dv")}><div class="un">${phone(screens + `<div ${moves("thin", 7, 13, "intro-cover")}>${poster(d,lead)}</div>`)}</div></div>` : ""}</div>
 <div class="pts">${words}</div>${N ? `<div ${m("fill", u(13), 100, "pg")} aria-hidden="true"></div>` : ""}</div></section>`;
 }
 

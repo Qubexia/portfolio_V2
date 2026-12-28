@@ -2,7 +2,7 @@ import styles from "./data/studio.json";
 import { about, el, isWide, label, name, pic, pictures, time, tones, two, type, work } from "./parts";
 import type { Case, Pair, SiteData } from "./types";
 
-function artwork(c: Case) {
+export function artwork(c: Case) {
   const spec = Object.hasOwn(styles, c.s) ? styles[c.s as keyof typeof styles] : undefined;
   if (!spec) return { id: -1, mode: "flat", brand: "", css: "--tone:#232b35" };
   const id = Number(spec[0]), pos = [0.48,50,99.52];
@@ -52,10 +52,10 @@ export function studioCase(d: SiteData,c: Case) {
   ${slides.length?`<button type="button" data-bc-explore>${two(["Explore the product ↓","استكشف التجربة ↓"])}</button>`:""}</div>${main?screen(main,true):""}</section>
   <div class="bc-facts">${fact(1,"did",[c.did,c.ar.did])}${fact(2,"on",[c.on,c.ar.on])}${fact(8,"k",[c.k,c.ar.k||c.k])}</div>
   <section class="bc-story">${(["q","a"] as const).map((key,i)=>`<div>${el("h2",`w.case.${i+4}`,word(i+4))}${el("p",k(key),[c[key],c.ar[key]])}</div>`).join("")}</section>
-  ${slides.length?`<section class="bc-walk"><h2>${two(["Inside "+c.n,"داخل "+c.ar.n])}</h2>
-  <div class="bc-controls">${turn(-1,["Previous","السابق"])}<span dir="ltr" aria-live="polite"><span data-bc-count>1</span> / ${slides.length}</span>${turn(1,["Next","التالي"])}</div>
+  ${slides.length?`<section class="bc-walk" style="--steps:${slides.length-1}"><div class="bc-stick"><header><h2>${two(["Inside "+c.n,"داخل "+c.ar.n])}</h2>
+  <div class="bc-index" dir="ltr">${slides.map((slide,j)=>`<button type="button" data-jump="${j}" aria-pressed="${!j}">${String(j+1).padStart(2,"0")}</button>`).join("")}</div></header>
   <div class="bc-stage"><div class="bc-steps">${slides.map((s,j)=>`<button type="button" data-bc-step="${j}" aria-pressed="${j===0}"><i>${String(j+1).padStart(2,"0")}</i>${s.title}${s.body}</button>`).join("")}</div>
-  <div class="bc-focus">${photo}${slides.map((s,j)=>`<div data-bc-slide="${j}"${j?" hidden":""}>${s.f?screen(s.f):s.title+s.body}</div>`).join("")}</div></div></section>`:""}
+  <div class="bc-focus">${photo}${slides.map((s,j)=>`<div data-bc-slide="${j}"${j?" hidden":""}>${s.f?screen(s.f):`<div class="bc-chapter"><i>${String(j+1).padStart(2,"0")}</i>${s.title}</div>`}</div>`).join("")}</div></div></div></section>`:""}
   <dialog class="bc-light"><div>${turn(-1,["Previous","السابق"])}<button type="button" data-bc-close>${two(["Close ×","إغلاق ×"])}</button>${turn(1,["Next","التالي"])}</div><img alt=""></dialog>
   </div>`;
 }
