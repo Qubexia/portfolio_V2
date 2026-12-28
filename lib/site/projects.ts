@@ -16,6 +16,6 @@ export function projectsHtml(d: SiteData) {
   const chips = chip("all", "t.work.3", ["All", "الكل"], n) + FIELDS.map(([f, t], i) => { const x = d.cases.filter((c) => field(c) === f).length; return x ? chip(f, `t.work.${4 + i}`, t, x) : "" }).join("");
   return dress(d, `<section class="ph1"><div class="in"><h1 tabindex="-1"><span class="rw">${el("span", "t.work.1", ["Projects", "مشاريعنا"])}</span><sup class="num2" data-to="${n}">${n}</sup></h1>${el("p", "t.work.2", ["Everything we have built and launched, or are still building. Pick a field, then open a project.", "كل ما بنيناه وأطلقناه، وما زلنا نبنيه. اختر المجال، ثم افتح المشروع."], 'class="lead"')}</div></section>
 <div class="fwr"><div class="fbar"><div class="chips" role="group" ${label(["Filter", "تصفية"])}>${chips}</div></div>
-<section class="pgs"><div class="in"><ul class="pg3">${d.cases.map((c) => studioCard(d, c, field(c))).join("")}</ul><p class="sr" role="status" id="pst"></p></div></section></div>
+<section class="pgs"><div class="in"><ul class="pg3">${d.cases.map((c, i) => studioCard(d, c, field(c), i === d.cases.length - 1 && [1, 3].includes(i % 5) ? 0 : i % 5)).join("")}</ul><p class="sr" role="status" id="pst"></p></div></section></div>
 ${invite("t.work.9", [`Yours could be number ${n + 1}`, `المشروع رقم ${n + 1} قد يكون مشروعك`])}${footer(d)}`);
 }

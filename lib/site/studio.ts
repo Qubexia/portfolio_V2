@@ -1,5 +1,5 @@
 import styles from "./data/studio.json";
-import { about, el, isWide, label, name, pic, pictures, time, two, type, work } from "./parts";
+import { about, el, isWide, label, name, pic, pictures, time, tones, two, type, work } from "./parts";
 import type { Case, Pair, SiteData } from "./types";
 
 function artwork(c: Case) {
@@ -11,16 +11,21 @@ function artwork(c: Case) {
 }
 const photo = '<span class="bc-photo" aria-hidden="true"></span>';
 
-export function studioCard(d: SiteData, c: Case, field: string) {
+export function studioArt(d: SiteData, c: Case, priority = false) {
   const { id, mode, brand, css } = artwork(c), P = pictures(c);
   const main = P[0], second = P.find(f => f !== main && !isWide(f));
   const style = !main ? "flat" : mode === "still" && ((id===23) === isWide(main)) ? "still" : isWide(main) ? (mode==="split" ? "split" : "desk") : mode==="still" ? "flat" : mode;
-  const device = (f:string, extra=false) => `<span class="bc-device${isWide(f)?" bc-land":""}${extra?" bc-second":""}">${pic(d, f, isWide(f)?750:420, `loading="lazy" ${extra?"":`data-shot="${c.s}"`}`)}</span>`;
-  const art = style === "still" ? `<img class="bc-set" src="/studio/${id}.webp" alt="" loading="lazy" width="1672" height="941">${device(main)}` :
+  const load = priority ? 'fetchpriority="high"' : 'loading="lazy"';
+  const device = (f:string, extra=false) => `<span class="bc-device${isWide(f)?" bc-land":""}${extra?" bc-second":""}">${pic(d, f, isWide(f)?750:420, `${load} ${extra?"":`data-shot="${c.s}"`}`)}</span>`;
+  const art = style === "still" ? `<img class="bc-set" src="/studio/${id}.webp" alt="" ${load} width="1672" height="941">${device(main)}` :
     `${photo}<span class="bc-word" dir="ltr" style="--logo:${brand.length>11?4:brand.length>=8?5.1:8}cqw">${brand || c.n}</span>${style==="pair" && second?device(second,true):""}${main?device(main):""}`;
+  return `<span aria-hidden="true" class="bc-art bc-${style} bc-id${id}" style="${css}">${art}</span>`;
+}
+
+export function studioCard(d: SiteData, c: Case, field: string, slot = 0) {
   const k = (key:string) => `p.${c.s}.${key}`;
-  return `<li class="pc" data-c="${field}"><div class="v" style="--k:tilt;--s:0;--e:24"><a class="bc-card" href="${work(c)}"><span aria-hidden="true" class="bc-art bc-${style} bc-id${id}" style="${css}">${art}</span>
-  <span class="bc-cap"><span>${el("b",k("n"),name(c))}<small>${el("span",k("t"),type(c))} · ${el("span",k("tm"),time(c))}</small></span><span class="bc-arrow" aria-hidden="true">↗</span></span></a></div></li>`;
+  return `<li class="pc" data-c="${field}" data-slot="${slot}"><div class="v" style="--k:tilt;--s:0;--e:24"><a class="bc-card" style="--paper:${tones(c).soft}" href="${work(c)}">${studioArt(d,c)}
+  <span class="bc-cap"><span class="bc-copy">${el("b",k("n"),name(c))}<small>${el("span",k("t"),type(c))} · ${el("span",k("tm"),time(c))}</small>${el("span",k("d"),about(c),'class="bc-summary"')}</span><span class="bc-arrow" aria-hidden="true">↗</span></span></a></div></li>`;
 }
 
 export function studioCase(d: SiteData,c: Case) {
