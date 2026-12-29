@@ -8,7 +8,7 @@ import "@/app/(en)/review/review.css";
 export const privacy = (lang: Lang) => page(lang, "/privacy", privacyTitle, ["What the BLACKCODE site collects, why, and how to have it removed.", "ما الذي يجمعه موقع BLACKCODE، ولماذا، وكيف تطلب حذفه."]);
 
 /* It says what the code does today. Whoever adds analytics, ads or a new form changes it first, with the date. */
-const DATE: Pair = ["Last updated: 27 December 2026", "آخر تحديث: 27 ديسمبر 2026"];
+const DATE: Pair = ["Last updated: 29 December 2026", "آخر تحديث: 29 ديسمبر 2026"];
 const PARTS: [Pair, Pair[]][] = [
   [["What you send us", "ما ترسله إلينا"], [
     ["When you send a request, we receive your name, your email or phone number, and what you tell us about your project.", "عندما ترسل طلبًا، يصلنا اسمك وإيميلك أو رقم هاتفك، وما تكتبه لنا عن مشروعك."],
@@ -17,6 +17,10 @@ const PARTS: [Pair, Pair[]][] = [
   ]],
   [["Client reviews", "آراء العملاء"], [
     ["If you write a review, we publish your name, your job or company, the project and your words, after you agree. The email or number you leave is never published. It only helps us make sure the review is yours.", "إذا كتبت رأيك فينا، ننشر اسمك وعملك أو شركتك والمشروع وما كتبته، بعد موافقتك. أما الإيميل أو الرقم الذي تتركه فلا ننشره أبدًا، وهو لنتأكد فقط أن الرأي منك."],
+  ]],
+  [["Facebook and Instagram inquiries", "استفسارات فيسبوك وإنستجرام"], [
+    ["When you message our Facebook or Instagram account or comment on our Instagram posts, Meta may send BLACKCODE Inbox your message or comment, its time, account and message identifiers, and a reference to the post or an indication that you sent an attachment.", "عندما تراسل حسابنا على فيسبوك أو إنستجرام، أو تعلّق على منشوراتنا على إنستجرام، قد ترسل ميتا إلى BLACKCODE Inbox نص الرسالة أو التعليق ووقته ومعرّفات الحساب والرسالة ومرجع المنشور أو إشارة إلى وجود مرفق."],
+    ["We store these details on our server so our team can follow up on your inquiry and group related messages. We keep them for as long as needed to handle your request or project.", "نحفظ هذه البيانات على خادمنا ليتمكن فريقنا من متابعة استفسارك وجمع الرسائل المرتبطة به. ونحتفظ بها طوال المدة اللازمة لمتابعة طلبك أو مشروعك."],
   ]],
   [["How we use it", "كيف نستخدمه"], [
     ["To answer you, and to prepare and carry out your project. We do not sell your data, and we do not give it to advertisers.", "لنرد عليك، ولنجهّز مشروعك وننفّذه. لا نبيع بياناتك، ولا نعطيها لجهات إعلانية."],
@@ -40,9 +44,13 @@ export default function Privacy({ lang }: { lang: Lang }) {
     <main className="rvp prv">
       <header><a className="logo" href={inLang("/", lang)} aria-label="BLACKCODE"><i /><b /></a><Turn lang={lang} /></header>
       <h1>{two(["Your privacy", "خصوصيتك"])}</h1>
-      <p>{two(["BLACKCODE is a software company in Cairo. This is what our site collects, and why.", "BLACKCODE شركة برمجيات في القاهرة. هذا ما يجمعه موقعنا، ولماذا."])}</p>
+      <p>{two(["BLACKCODE is a software company in Cairo. Here is how we handle information from our website and social accounts.", "BLACKCODE شركة برمجيات في القاهرة. هنا نوضح كيف نتعامل مع بيانات موقعنا وحساباتنا على منصات التواصل."])}</p>
       {PARTS.map(([title, texts]) => <section key={title[0]}><h2>{two(title)}</h2>{texts.map((t) => <p key={t[0]}>{two(t)}</p>)}</section>)}
-      <p>{two(["Write to us at", "راسلنا على"])} <a className="u" dir="ltr" href="mailto:info@black-code.tech">info@black-code.tech</a></p>
+      <section id="deletion">
+        <h2>{two(["Request data deletion", "طلب حذف البيانات"])}</h2>
+        <p>{two(["To delete your data from BLACKCODE Inbox, email us with the platform, your username and the approximate date you contacted us. We may ask you to confirm account ownership. Never send a password or login code. Deletion from our records does not remove your original messages or comments on Meta.", "لحذف بياناتك من BLACKCODE Inbox، أرسل لنا بريدًا باسم المنصة واسم حسابك وتاريخ التواصل التقريبي. قد نطلب منك تأكيد ملكية الحساب. لا ترسل كلمة المرور أو رمز الدخول. حذف البيانات من سجلاتنا لا يحذف رسائلك أو تعليقاتك الأصلية على منصات ميتا."])}</p>
+        <p>{two(["Write to us at", "راسلنا على"])} <a className="u" dir="ltr" href="mailto:info@black-code.tech">info@black-code.tech</a></p>
+      </section>
       <small>{two(DATE)}</small>
     </main>
   );
