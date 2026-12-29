@@ -14,7 +14,7 @@ async function main() {
   for (const k of ["DATABASE_URL", "JWT_SECRET"]) if (!process.env[k]) throw new Error(k + " is not set (see .env.example)");
   if (process.env.JWT_SECRET!.length < 32) throw new Error("JWT_SECRET must be at least 32 characters");
 
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   app.setGlobalPrefix("api");
   app.useBodyParser("json", { limit: "3mb" }); // a draft can hold every text of the site
   app.enableCors({ origin: (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean) });

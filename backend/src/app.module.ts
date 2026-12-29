@@ -1,3 +1,4 @@
+import { SocialController } from "./social.controller";
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerModule } from "@nestjs/throttler";
@@ -16,7 +17,7 @@ import { VisitsService } from "./visits.service";
     // Login and password change. What visitors send has its own limit.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
   ],
-  controllers: [AuthController, PublicController, DashboardController, UploadsController],
+  controllers: [SocialController, AuthController, PublicController, DashboardController, UploadsController],
   providers: [PrismaService, RevalidateService, MailService, MailboxService, VisitsService, AdminGuard],
 })
 export class AppModule {}
