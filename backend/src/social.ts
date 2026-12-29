@@ -32,13 +32,15 @@ export function metaEvents(payload: any, page: string, ig: string): Incoming[] {
     const account = id(entry?.id);
     if (!account || account !== (channel === "facebook" ? page : ig)) continue;
     const external = (actor: string) => actor && actor !== page && actor !== ig;
-    for (const item of arr(entry.messaging)) {
+    const changes = arr(entry.changes);
+    const messages = [...arr(entry.messaging), ...changes.filter(c => c?.field === "messages").map(c => c.value)];
+    for (const item of messages) {
       const message = item?.message, actor = id(item?.sender?.id), event = id(message?.mid);
       if (!external(actor) || !event || item.recipient?.id !== account || message.is_echo || message.is_deleted) continue;
       const text = clean(message.text) || (arr(message.attachments).length ? 'مرفق على المنصة الأصلية' : '');
       if (text) events.push({channel, account, actor, event, kind:"message", text, at:when(item.timestamp)});
     }
-    for (const change of arr(entry.changes)) {
+    for (const change of changes) {
       const v = change?.value, actor = id(v?.from?.id);
       if (!external(actor) || !v) continue;
       if (channel === "facebook" ? !(change.field === "feed" && v.item === "comment" && v.verb === "add") : change.field !== "comments") continue;

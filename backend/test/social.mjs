@@ -38,3 +38,14 @@ await s.meta(request({object:'instagram',entry:[{id:'0',changes:[{field:'message
 assert.ok(receipts.has('social:sample:instagram') && receipts.has('social:sample:facebook'));
 assert.equal(answers.size,6);
 console.log('PASS isolated signed developer samples');
+const dm = {...msg,recipient:{id:'ig1'},message:{mid:'alternate',text:'IG 52'}};
+const alt = request({object:'instagram',entry:[{id:'ig1',changes:[
+  {field:'messages',value:dm},{field:'messages',value:msg},
+  {field:'messages',value:{...dm,recipient:{id:'other'},message:{mid:'foreign',text:'wrong'}}}
+]}]});
+await s.meta(alt);
+assert.equal(answers.size,7);
+assert.equal([...answers.values()].at(-1).text,'IG 52');
+await s.meta(request({object:'instagram',entry:[{id:'ig1',messaging:[dm]}]}));
+assert.equal(answers.size,7);
+console.log('PASS alternative messages envelope, recipient filtering and cross-format duplicate');
