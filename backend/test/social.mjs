@@ -6,7 +6,7 @@ const { SocialController }=require('../dist/social.controller.js');
 const leads=new Map(), answers=new Map(), receipts=new Map();
 const many=map=>({createMany:({data:[row]})=>{if(map.has(row.id))return {count:0};map.set(row.id,row);return {count:1}}});
 const tx={lead:many(leads),answer:many(answers),doc:{upsert:({create})=>receipts.set(create.key,create)}};
-const s=new SocialController({$transaction:fn=>fn(tx)});
+const s=new SocialController({doc:tx.doc,$transaction:fn=>fn(tx)});
 Object.assign(process.env,{META_PAGE_ID:'page1',META_IG_ID:'ig1',META_VERIFY_TOKEN:'local-test',META_APP_SECRET:'fixture-only',LINKEDIN_CLIENT_SECRET:'local-li'});
 const request=(body,li=false)=>{
  const rawBody=Buffer.from(JSON.stringify(body));
@@ -31,3 +31,10 @@ const notif={organizationalEntity:'urn:li:organization:147152738',action:'COMMEN
 const l=request({type:'ORGANIZATION_SOCIAL_ACTION_NOTIFICATIONS',notifications:[notif,notif,{...notif,action:'LIKE',generatedActivity:'other'}]},true);
 await s.linkedin(l);assert.equal(answers.size,6);assert.equal(receipts.size,3);
 console.log('PASS signed callbacks, duplicate delivery, conversation continuity, account filtering, echo, comments, replies and notices');
+const testItem = {sender:{id:'12334'},recipient:{id:'23245'},message:{mid:'test_message_id',text:'test_message'}};
+await s.meta(request({object:'page',entry:[{id:'0',messaging:[testItem]}]}));
+testItem.message={mid:'random_mid',text:'random_text'};
+await s.meta(request({object:'instagram',entry:[{id:'0',changes:[{field:'messages',value:testItem}]}]}));
+assert.ok(receipts.has('social:sample:instagram') && receipts.has('social:sample:facebook'));
+assert.equal(answers.size,6);
+console.log('PASS isolated signed developer samples');

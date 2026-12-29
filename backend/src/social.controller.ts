@@ -9,6 +9,20 @@ const env = (key: string) => process.env[key]?.trim() || "";
 const linkedinOrg = "147152738";
 const key = (channel: string) => "social:last:" + channel;
 
+function sampleChannel(body: any) {
+  for (const e of Array.isArray(body?.entry) ? body.entry : []) {
+    const candidates = [...(Array.isArray(e?.messaging) ? e.messaging : []),
+      ...(Array.isArray(e?.changes) ? e.changes.filter((c:any)=>c?.field==="messages").map((c:any)=>c.value) : [])];
+    for (const item of candidates) {
+      if (String(item?.sender?.id)!=="12334" || String(item?.recipient?.id)!=="23245") continue;
+      const m=item.message;
+      if (body.object==="page" && m?.mid==="test_message_id" && m.text==="test_message") return "facebook";
+      if (body.object==="instagram" && m?.mid==="random_mid" && m.text==="random_text") return "instagram";
+    }
+  }
+  return null;
+}
+
 @ApiExcludeController()
 @Controller("social")
 export class SocialController {
@@ -24,8 +38,9 @@ export class SocialController {
       linkedin: !!env("LINKEDIN_CLIENT_SECRET"),
       tiktok: false
     };
-    const receipts = await this.db.doc.findMany({where:{key:{in:Object.keys(config).map(key)}},select:{key:true,updatedAt:true}});
+    const receipts = await this.db.doc.findMany({where:{key:{in:Object.keys(config).flatMap(c=>[key(c),"social:sample:"+c])}},select:{key:true,updatedAt:true}});
     return Object.entries(config).map(([channel,configured])=>({channel,configured,
+      sample:receipts.find(r=>r.key==="social:sample:"+channel)?.updatedAt || null,
       last:receipts.find(r=>r.key===key(channel))?.updatedAt || null}));
   }
 
@@ -51,7 +66,18 @@ export class SocialController {
   @HttpCode(200)
   async meta(@Req() req: RawBodyRequest<Request>) {
     if (!req.rawBody || !authenticated("meta",env("META_APP_SECRET"),req.rawBody,req.get("X-Hub-Signature-256"))) throw new ForbiddenException();
-    await this.accept(metaEvents(req.body,env("META_PAGE_ID"),env("META_IG_ID")));
+    const incoming = metaEvents(req.body,env("META_PAGE_ID"),env("META_IG_ID"));
+    await this.accept(incoming);
+    // The Meta developer console uses fictitious account IDs. Store only
+    // a timestamp for its known, signed fixtures, never an unscoped lead.
+    if (!incoming.length) {
+      const channel = sampleChannel(req.body);
+      if (channel) {
+        const k = "social:sample:" + channel;
+        const data = { receivedAt:Date.now() };
+        await this.db.doc.upsert({where:{key:k},create:{key:k,data},update:{data}});
+      }
+    }
     return "EVENT_RECEIVED";
   }
 

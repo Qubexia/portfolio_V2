@@ -248,7 +248,7 @@ const A = {
     try {
       const rows = await api.api('GET','/social/status');
       dlg('ربط الصفحات', '<p class="lead">استقبال على الخادم دون إرسال ردود. آخر وصول يشير إلى رسالة أو تعليق موثّق حُفظ في الوارد، وليس اختبار الاتصال.</p>' +
-        rows.map(({channel,configured,last})=>`<h3>${esc(SRC[channel])}</h3><p>${!configured?'بانتظار التفويض والإعداد':last?'تم استقبال بيانات':'الإعداد موجود، بانتظار أول حدث موثّق'}${last?' · آخر وصول '+esc(new Date(last).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}))+' بتوقيت القاهرة':''}</p>`).join('') +
+        rows.map(({channel,configured,last,sample})=>`<h3>${esc(SRC[channel])}</h3><p>${!configured?'بانتظار التفويض والإعداد':last?'تم استقبال بيانات':'الإعداد موجود، بانتظار أول رسالة أو تعليق من الحساب'}${last?' · آخر وصول '+esc(new Date(last).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}))+' بتوقيت القاهرة':''}</p>${sample?`<p style="color:#146046">وصل اختبار رسائل Meta الموقّع • ${esc(new Date(sample).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}))} بتوقيت القاهرة. الاختبار منفصل عن طلبات العملاء.</p>`:''}`).join('') +
         '<p class="lead">فيسبوك وإنستجرام للرسائل والتعليقات. لينكدإن لإشعارات التعليقات العامة فقط. تيك توك ينتظر إتاحة واجهة المراسلة.</p>');
     } catch { toast('تعذّر قراءة حالة الربط من الخادم.') }
   },
