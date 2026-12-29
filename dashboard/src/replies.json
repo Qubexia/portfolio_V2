@@ -1,0 +1,117 @@
+[
+  [
+    "ترحيب",
+    "أهلًا بك في BLACKCODE. ما المهمة التي تريد تسهيلها، ومَن ينفّذها اليوم؟ مثال واحد من يوم العمل يكفينا لنبدأ.",
+    "Welcome to BLACKCODE. What task would you like to make easier, and who handles it today? One everyday example is enough to get started."
+  ],
+  [
+    "بداية",
+    "أهلًا بك. هل تبدأ بفكرة جديدة أم تطوّر منتجًا قائمًا؟ وما أول شيء يحتاج المستخدم إلى إنجازه؟",
+    "Are you starting from an idea or improving an existing product? What should a user be able to do first?"
+  ],
+  [
+    "كشف",
+    "هل الصعوبة في حساب أيام الإيجار أم مطابقة الدفعات مع العقود؟ وهل تتابعها حاليًا في ملف واحد أو أكثر؟ لا نحتاج أي بيانات مالية أو أسماء عملاء.",
+    "Is the main issue calculating rental days or matching payments to contracts? Do you use one file or several? Please leave out financial details and client names."
+  ],
+  [
+    "بوابة",
+    "كيف تفحصون التذاكر اليوم؟ وعند رفض تذكرة، ما المعلومة التي يحتاجها الموظف لاتخاذ القرار؟ لا ترسل رمز تذكرة فعليًا.",
+    "How do you check tickets today? When a ticket is declined, what does staff need to know to decide what to do? Please do not send a real ticket code."
+  ],
+  [
+    "عرض",
+    "حتى نحدّد نطاق العرض، ما أهم مهمة في النسخة الأولى؟ هل لديكم نظام قائم نحتاج ربطه، وموعد إطلاق مرتبط بمناسبة محددة؟",
+    "To scope the proposal, what must the first version do? Are there any existing systems to connect or launch dates tied to an event?"
+  ],
+  [
+    "التكلفة والمدة",
+    "يعتمد السعر والموعد على الشاشات والربط المطلوب. هل تقدر توصف لنا رحلة واحدة من بدايتها لنهايتها؟ بعدها نحدّد معك المطلوب لتقدير التكلفة.",
+    "Pricing and timing depend on the screens and integrations involved. Could you describe one workflow from start to finish? We can then identify what we need for an estimate."
+  ],
+  [
+    "طلب الموقع",
+    "شكرًا لإرسال التفاصيل عبر الموقع. حتى نتأكد من الأولوية، ما النتيجة التي تريد أن يحققها أول مستخدم للمنتج؟",
+    "Thank you for sending your brief through our website. What outcome matters most for the first person who will use the product?"
+  ],
+  [
+    "مكالمة",
+    "هل يناسبك اجتماع لمدة ٢٠ دقيقة لمراجعة المسار وتحديد نطاق النسخة الأولى؟ أرسل وقتين مناسبين وتوقيت بلدك، ونؤكد الموعد هنا.",
+    "Would a 20-minute call help us define the first release? Please share two suitable times and your time zone. We’ll confirm the slot here."
+  ],
+  [
+    "متابعة العرض",
+    "هل في بند في العرض تحب نوضحه؟ نقدر نراجع معك الأولويات ونفصل احتياجات الإطلاق عن التحسينات اللاحقة.",
+    "Is there anything in the proposal you’d like us to clarify? We can go through launch priorities and separate them from later improvements."
+  ],
+  [
+    "تأجيل",
+    "شكرًا لوقتك. سنوقف المتابعة الآن. لو حبيت ترجع للمشروع لاحقًا، تقدر تكمل من نفس المحادثة.",
+    "Thank you for your time. We’ll pause follow-ups here. If you revisit the project, you can pick up this conversation anytime."
+  ],
+  [
+    "عِدّة",
+    "كيف تنتقل المعدات بين مواقعكم اليوم؟ ومن يثبت أن الموقع الثاني استلمها؟ يكفينا وصف الخطوات بدون مستندات.",
+    "How do you transfer equipment between sites today, and who confirms receipt? A short description is enough. No documents needed."
+  ],
+  [
+    "مقهى",
+    "كيف يعرف العميل أن طلبه جاهز؟ وهل تستخدمون نظامًا للطلبات في فرع واحد أم عدة فروع؟",
+    "How do guests know when an order is ready? Do you use an ordering system at one location or several?"
+  ],
+  [
+    "مشروع",
+    "أنهي مثال أقرب لشغلك، حجز الرحلات ولا متابعة العُهد ولا فحص التذاكر؟ وإيه اللي بيختلف عندكم؟",
+    "Which example is closest to your work — booking, equipment transfers or ticket checks? What would change for your team?"
+  ],
+  [
+    "الموبايل",
+    "البطء بيظهر وقت فتح الموقع ولا عند خطوة معيّنة؟ لو متاح، شارك نوع الموبايل والمتصفح ورابط صفحة عامة فقط.",
+    "Is the slowdown on the first load or during a specific action? A device, browser and public page link would help."
+  ],
+  [
+    "الرحلات",
+    "عايز تربط ركّاب بسائقين ولا تدير حجوزات رحلات شركتك؟ إزاي بتحدّدوا المقاعد المتاحة حاليًا؟",
+    "Do you match passengers with drivers or manage your own trips? How do you track open seats today?"
+  ],
+  [
+    "الاستلام",
+    "مين بيسجّل خروج المعدّة ومين بيأكّد وصولها؟ هل فيه خطوة بتضيع بين المخزن والموقع؟",
+    "Who records dispatch and who confirms receipt? Where does the handover break down?"
+  ],
+  [
+    "المخزون",
+    "هل الفرع والموقع بيبيعوا من نفس الرصيد؟ وإمتى بيتحجز آخر مقاس عندكم، وقت الطلب ولا الدفع؟",
+    "Do your store and website share one inventory? When is the last unit reserved, at checkout or payment?"
+  ],
+  [
+    "ميزانية",
+    "هل فيه نطاق ميزانية تفضّل نراعيه في النسخة الأولى؟ السؤال اختياري، وممكن نبدأ بترتيب الأولويات.",
+    "Is there a budget range you would like us to work within? This is optional. We can start with priorities."
+  ],
+  [
+    "متابعة أولى",
+    "هل تحب نكمل تحديد المطلوب هنا، ولا نأجّل الكلام لوقت أنسب؟",
+    "Would you like to continue here or revisit this later?"
+  ],
+  [
+    "تعليق عام",
+    "شكرًا لاهتمامك. ابعت لنا على الخاص وصف بسيط للمطلوب من غير بيانات شخصية عشان نراجع التفاصيل معاك.",
+    "Thanks for your interest. Please message us privately with a brief description and leave out personal details."
+  ],
+  [
+    "دعم",
+    "هل المشكلة بتوقف الشغل بالكامل ولا بتأثر على خطوة واحدة؟ اكتب لنا اسم المشروع ووقت ظهورها من غير بيانات دخول.",
+    "Is work blocked entirely or just one step? Please share the project name and when it started, without credentials."
+  ],
+  [
+    "ملخص",
+    "حسب ما فهمنا، المطلوب هو [المهمة] لـ[المستخدم]، وهنعرف إنها نجحت لما [النتيجة]. هل ده دقيق؟",
+    "Our understanding is that [user] needs to [task]. Success means [result]. Is that accurate?"
+  ],
+  [
+    "أعمالنا",
+    "دي نماذج من شغلنا https://www.black-code.tech/ar/projects — في مجال معين تحب نختار لك مثال منه؟",
+    "Browse our work at https://www.black-code.tech/projects — which industry interests you?"
+  ]
+]
