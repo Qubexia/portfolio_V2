@@ -1,3 +1,4 @@
+import { target, replyReady, sendMeta, DeliveryError, savePageToken } from "./meta-reply";
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, Injectable, NotFoundException, Param, Post, Put, Query, Req, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
@@ -15,7 +16,7 @@ import { RevalidateService } from "./revalidate.service";
 import { VisitsService } from "./visits.service";
 
 /** The dashboard counts time in milliseconds. */
-const lead = ({ at, sent, got, ...l }: Lead & { sent: Reply[]; got: Answer[] }) => ({ ...l, at: at.getTime(), got: got.map((a) => ({ id: a.id, at: a.at.getTime(), from: a.from, t: a.text, files: a.files, seen: a.seen })), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
+const lead = ({ at, sent, got, ...l }: Lead & { sent: Reply[]; got: Answer[] }) => ({ ...l, ...(l.id.startsWith("soc_")?{metaReply:{until:target({...l,got})?.until||0,ready:replyReady(l.src)}}:{}), at: at.getTime(), got: got.map((a) => ({ id: a.id, at: a.at.getTime(), from: a.from, t: a.text, files: a.files, seen: a.seen })), sent: sent.map((r) => ({ id: r.id, at: r.at.getTime(), to: r.to, t: r.text, ok: r.ok })) });
 const withSent = { sent: { orderBy: { at: "asc" } }, got: { orderBy: { at: "asc" } } } satisfies Prisma.LeadInclude;
 const review = ({ at, ...r }: Review) => ({ ...r, at: at.getTime() });
 const json = (x: unknown) => x as Prisma.InputJsonValue;
@@ -174,20 +175,32 @@ export class DashboardController {
     return lead(await this.db.lead.upsert({ where: { id }, create: { id, ...data }, update: data, include: withSent }));
   }
 
+  @Post("social/page-credential")
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async pageCredential(@Req() req:Request) {
+    if(req.get("origin")!=="https://dashboard.black-code.tech")throw new ForbiddenException();
+    if(!await savePageToken(req.body?.value).catch(()=>false))throw new BadRequestException("Page verification failed");
+    return {ok:true};
+  }
+
   /** Emails a reply to whoever sent the request, and keeps it. Fails with why: off, address, auth, connect, refused or unsure. Limited to 20 a minute. */
   @Post("leads/:id/reply")
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  async reply(@Param("id") id: string, @Body() body: ReplyDto) {
+  async reply(@Param("id") id: string, @Body() body: ReplyDto, @Query("channel") confirmed?:string) {
     const to = await this.db.lead.findUniqueOrThrow({ where: { id }, include: withSent }), text = body.text.trim(), address = to.to.trim();
+    const social=id.startsWith("soc_"), dest=social?target(to):null;
+    if(social&&(!dest||confirmed!==to.src||text.length>1000))throw new BadRequestException({why:"metaInvalid"});
+    if(!social&&confirmed)throw new BadRequestException();
     // It goes on in the same conversation in the client's mail app: that needs the ids so far and the same subject.
     const past = [...to.sent.filter((r) => r.ok && r.messageId).map((r) => ({ id: r.messageId, at: r.at, subject: r.subject })), ...to.got.filter((a) => a.id.startsWith("<"))].sort((a, b) => +a.at - +b.at);
     const about = past.filter((p) => p.subject).at(-1)?.subject, subject = about ? (/^\s*(re|رد)\s*:/i.test(about) ? about : "Re: " + about) : subjectFor(text);
     const messageId = `<${body.key}@${process.env.SMTP_USER?.split("@")[1] || "localhost"}>`;
     // The key goes in before sending, so a second click finds it.
     try {
-      await this.db.reply.create({ data: { id: body.key, leadId: id, to: address, text, messageId, subject } });
+      await this.db.reply.create({ data: { id: body.key, leadId: id, to: address, text, messageId:social?"":messageId, subject:social?"":subject } });
     } catch (e) {
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
       const was = await this.db.reply.findUnique({ where: { id: body.key } });
@@ -195,9 +208,10 @@ export class DashboardController {
       throw new ConflictException("This reply is being sent, or it is not sure that it arrived");
     }
     try {
-      await this.mail.send({ to: address, text, subject, messageId, references: past.slice(-20).map((p) => p.id) });
+      if(dest)await sendMeta(to.src,dest,text);
+      else await this.mail.send({ to: address, text, subject, messageId, references: past.slice(-20).map((p) => p.id) });
     } catch (e) {
-      const why = e instanceof MailError ? e.why : "unsure";
+      const why = e instanceof DeliveryError ? e.message : e instanceof MailError ? e.why : "unsure";
       if (why !== "unsure") await this.db.reply.delete({ where: { id: body.key } });
       throw new HttpException({ message: "The reply was not sent", why }, why === "address" && !(e as MailError).tried ? 400 : why === "off" ? 503 : 502);
     }
