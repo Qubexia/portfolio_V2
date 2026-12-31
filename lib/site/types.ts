@@ -80,6 +80,8 @@ export type SiteData = {
   /** "" when removed */
   linkedin: string;
   facebook: string;
+  instagram: string;
+  tiktok: string;
   /** digits only */
   whatsapp: string;
 };

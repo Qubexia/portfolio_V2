@@ -14,7 +14,7 @@ export function ld(d: SiteData, view: View, lang: Lang, about: Pair) {
     "@type": "Organization", ...ORG, name: "BLACKCODE", url: SITE, logo: SITE + "/icon.png", image: SITE + "/share.jpg", description: about[i], email: plain(d.email),
     ...(d.whatsapp && { telephone: "+" + d.whatsapp }),
     address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" }, areaServed: ["Egypt", "Saudi Arabia", "Yemen"],
-    knowsLanguage: ["ar", "en"], sameAs: [d.linkedin, d.facebook].filter(Boolean).map(plain),
+    knowsLanguage: ["ar", "en"], sameAs: [d.linkedin, d.facebook, d.instagram, d.tiktok].filter(Boolean).map(plain),
     makesOffer: d.services.filter((s) => !d.o.hide?.["s." + s.s]).map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: t(s.n), url: url("/services/" + s.s) } })),
   };
   const crumbs = (...steps: [string, string][]) => ({ "@type": "BreadcrumbList", itemListElement: [["BLACKCODE", "/"], ...steps].map(([name, p], n) => ({ "@type": "ListItem", position: n + 1, name, item: url(p) })) });

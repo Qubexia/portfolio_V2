@@ -6,7 +6,8 @@ import { type AddedCase, esc, htm, isHttps, isPair, type Overlay } from "./overl
 import { isWide } from "./parts";
 import type { Case, Pair, Service, SiteData } from "./types";
 
-const EMAIL = "info@black-code.tech", LINKEDIN = "https://www.linkedin.com/company/blackcodeeg", FACEBOOK = "https://www.facebook.com/people/BlackCode/61597933320623/";
+const EMAIL = "info@black-code.tech", LINKEDIN = "https://www.linkedin.com/company/blackcodeeg", FACEBOOK = "https://www.facebook.com/people/BlackCode/61597933320623/",
+  INSTAGRAM = "https://www.instagram.com/black_code_tech/", TIKTOK = "https://www.tiktok.com/@blackcode.company";
 export const CARDS = ["molnz", "visionway", "evo", "darzah"];
 
 const line = (s: unknown) => esc(s).replace(/\s*\n\s*/g, " ");
@@ -121,6 +122,6 @@ export function siteData(o: Overlay, { keep = false, inbox = false, ai = false }
   return {
     o: keep ? o : trim(o), keep, inbox, ai: ai && !o.bot?.noai, cases: list, services: S, lens: lenses, img, words, cards,
     know: (o.add?.k ?? []).filter((i) => !hide["k." + i]).map((i) => [v[`k.${i}.0`], v[`k.${i}.1`]]).filter((x): x is [Pair, Pair] => x.every(isPair)),
-    email: esc((link.mail ?? "").trim() || EMAIL), linkedin: social("in", LINKEDIN), facebook: social("fb", FACEBOOK), whatsapp: (link.wa ?? "").replace(/\D/g, ""),
+    email: esc((link.mail ?? "").trim() || EMAIL), linkedin: social("in", LINKEDIN), facebook: social("fb", FACEBOOK), instagram: INSTAGRAM, tiktok: TIKTOK, whatsapp: (link.wa ?? "").replace(/\D/g, ""),
   };
 }
